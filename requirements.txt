@@ -1,0 +1,11 @@
+# Dependências do app (empacotadas dentro do CallNotes.exe pelo build).
+# O usuário final não instala nada disso.
+faster-whisper>=1.1
+llama-cpp-python>=0.3.8
+PyAudioWPatch>=0.2.12
+psutil>=5.9
+pywin32>=306
+pystray>=0.19
+Pillow>=10.0
+winotify>=1.1
+PyYAML>=6.0

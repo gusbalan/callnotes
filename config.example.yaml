@@ -1,0 +1,45 @@
+# Configurações do CallNotes.
+# Fica em %LOCALAPPDATA%\CallNotes\config.yaml. Reinicie o CallNotes após editar
+# (ícone da bandeja > Sair, depois abra pelo menu Iniciar).
+
+user:
+  name: Gustavo                     # como você aparece na transcrição
+  role: Consultor Técnico Sênior de Pré-Vendas
+  company: ManageEngine do Brasil
+  email_signoff: "Abraço,\nGustavo" # fechamento do e-mail
+
+detection:
+  poll_interval_s: 3
+  end_grace_s: 25          # segundos sem o app usar o microfone = call encerrada
+  auto_start: false        # true = grava sem perguntar
+  popup_timeout_s: 45
+  popup_timeout_action: ignore   # ignore | record (o que fazer se você não clicar)
+  browser_fallback: true   # pergunta mesmo quando não reconhece a aba do navegador
+
+recording:
+  keep_audio: false        # true = guarda os .wav junto com a ata
+
+# ---- IA local (tudo roda no seu computador) ---------------------------------
+transcription:
+  model: small             # base (rápido) | small (equilíbrio) | medium | large-v3 (melhor, lento)
+  language: pt             # null = detecção automática (calls em inglês/espanhol)
+  compute_type: int8
+  beam_size: 5
+
+llm:
+  model: qwen3-4b          # qwen3-4b (8 GB de RAM) | qwen2.5-7b (16 GB de RAM, texto melhor)
+  n_ctx: 8192
+  n_threads: 0             # 0 = automático
+  chunk_tokens: 2500
+  temperature: 0.2
+  keep_loaded: false       # true = mantém o modelo na memória entre calls (mais rápido, usa ~3 GB de RAM)
+
+output:
+  notes_dir: "~/Documents/CallNotes"
+  open_note_when_ready: false   # true = abre também o ata.md (o editor do e-mail sempre abre)
+
+email:
+  default_to: ""           # pré-preenche o campo "Para" do editor de rascunho
+
+ui:
+  consent_reminder: true

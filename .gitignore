@@ -1,0 +1,8 @@
+.build-venv/
+build/
+dist/
+packaging/Output/
+packaging/models/
+__pycache__/
+.pytest_cache/
+config.yaml

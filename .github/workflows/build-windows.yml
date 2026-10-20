@@ -1,0 +1,46 @@
+# Gera o instalador do CallNotes num servidor Windows do GitHub.
+# GitHub > aba Actions > "Build Windows installer" > Run workflow.
+# O instalador fica disponível para download no fim da execução (Artifacts).
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      with_models:
+        description: "Embutir os modelos de IA (instalador offline, ~3 GB)"
+        type: boolean
+        default: false
+      version:
+        description: "Versão"
+        type: string
+        default: "0.2.0"
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version }}"
+          if (-not $version) { $version = "${{ github.ref_name }}".TrimStart("v") }
+          if ("${{ inputs.with_models }}" -eq "true") {
+            ./packaging/build.ps1 -Version $version -WithModels
+          } else {
+            ./packaging/build.ps1 -Version $version
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CallNotes-Setup
+          path: packaging/Output/*
+          compression-level: 0
