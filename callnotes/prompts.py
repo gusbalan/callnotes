@@ -28,10 +28,15 @@ Dentro de um tópico de negócio, também não inclua pontos que sejam conversa 
 {CATEGORY_RULES}
 
 Regras:
-- Não invente nada. Responsável ou prazo que não foram ditos = null.
-- Cada ponto em uma frase, específica (produtos, números, datas, quantidades citados).
+- Não invente nada. Prazos exatamente como foram ditos ("sexta-feira", "dia 28"): nunca
+  acrescente mês ou ano que ninguém falou.
+- responsavel e prazo só para item_de_acao e proximo_passo; nos pontos visao_geral use null.
+  Responsável ou prazo que não foram ditos = null.
+- Seja conciso: cada ponto com no máximo 15 palavras, específico (produtos, números,
+  quantidades citados). Resumo do tópico em uma frase. Não repita a mesma informação em
+  dois pontos (uma entrega é item_de_acao OU proximo_passo, nunca os dois).
 - Para tópicos fora_do_tema, basta título curto, resumo vazio e lista de pontos vazia.
-- Liste em "participantes" os nomes de pessoas e empresas que aparecem no trecho.
+- Liste em "participantes" só os nomes das pessoas que estão na call (não empresas).
 - Escreva em português."""
 
 
@@ -44,8 +49,9 @@ def chunk_user(chunk: str, i: int, n: int, meta: dict) -> str:
 OVERVIEW_SYSTEM = """Você escreve o cabeçalho da ata de uma reunião a partir dos tópicos já extraídos.
 Devolva um JSON com:
 - titulo: até 8 palavras; inclua o nome do parceiro/cliente quando conhecido.
-- visao_geral: 3 a 5 frases com objetivo da call, principais pontos e resultado.
-Não invente nada além do que está nos tópicos e não mencione conversas paralelas. Português."""
+- visao_geral: 3 a 4 frases curtas com objetivo da call, principais pontos e resultado.
+Não invente nada além do que está nos tópicos (nem meses ou anos que não foram ditos) e não
+mencione conversas paralelas. Português."""
 
 
 def overview_user(topics_text: str, meta: dict) -> str:
@@ -68,6 +74,7 @@ curtos, não em tópicos); o que ficou combinado — quem faz o quê e quando (a
 uma lista curta com hífens); fechamento convidando a complementar algo que ficou de fora.
 Trate a pessoa pelo primeiro nome se souber; senão use "Oi, pessoal".
 Fale só dos assuntos de negócio listados; nada de conversas paralelas.
+Seja objetivo: no máximo 180 palavras no corpo. Português correto e natural.
 
 Formato da resposta, em texto puro, sem markdown:
 Assunto: <assunto curto>

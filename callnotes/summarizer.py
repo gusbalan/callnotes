@@ -169,7 +169,13 @@ def derive_items(topics: list[dict]) -> tuple[list[dict], list[dict]]:
                 acoes.append(item)
             elif p["categoria"] == "Próximo passo":
                 passos.append(item)
+    # uma entrega não aparece duas vezes (como item de ação e como próximo passo)
+    passos = [p for p in passos if not any(_similar(p["descricao"], a["descricao"]) for a in acoes)]
     return acoes, passos
+
+
+def _similar(a: str, b: str) -> bool:
+    return SequenceMatcher(None, _norm(a), _norm(b)).ratio() >= 0.6
 
 
 def dedupe_people(names: list[str], me: str) -> list[str]:
@@ -231,7 +237,7 @@ class LocalSummarizer:
         for i, chunk in enumerate(chunks, 1):
             self.progress(f"Analisando a conversa ({i}/{len(chunks)})")
             data = self._json(prompts.chunk_system(self.cfg),
-                              prompts.chunk_user(chunk, i, len(chunks), meta), CHUNK_SCHEMA, 2500)
+                              prompts.chunk_user(chunk, i, len(chunks), meta), CHUNK_SCHEMA, 1800)
             if not data:
                 log.error("Trecho %d não pôde ser analisado", i)
                 continue
@@ -243,14 +249,14 @@ class LocalSummarizer:
 
         self.progress("Montando a visão geral")
         ov = self._json(prompts.OVERVIEW_SYSTEM, prompts.overview_user(topics_text, meta),
-                        OVERVIEW_SCHEMA, 700) or {}
+                        OVERVIEW_SCHEMA, 450) or {}
         titulo = _clean_str(ov.get("titulo")) or f"Call {meta.get('platform', '')} — {meta.get('date', '')}"
         visao = _clean_str(ov.get("visao_geral")) or " ".join(t["resumo"] for t in topics[:4])
 
         self.progress("Escrevendo o e-mail")
         raw_email = self.llm.chat(prompts.email_system(self.cfg),
                                   prompts.email_user(meta, titulo, visao, topics_text, acoes, passos),
-                                  max_tokens=1200, temperature=0.5)
+                                  max_tokens=700, temperature=0.3)
         email = parse_email(raw_email, f"Resumo da nossa conversa — {titulo}",
                             self.cfg["user"]["email_signoff"])
 

@@ -147,8 +147,10 @@ def summarize_text(cfg: dict, file: Path, out: Path) -> int:
     elapsed = time.time() - t0
     out.mkdir(parents=True, exist_ok=True)
     folder = save_note(ata, meta, segments, out)
+    calls = [f"  prompt {c['prompt']:5d} tok · saída {c['output']:5d} tok · {c['seconds']:6.1f}s"
+             f" · {c['output'] / c['seconds'] if c['seconds'] else 0:5.1f} tok/s" for c in llm.stats]
     (out / "eval.txt").write_text(
-        f"Tempo total da IA: {elapsed:.1f}s\nPasta: {folder.name}\n\n" + "\n".join(stages) + "\n",
-        encoding="utf-8")
+        f"Tempo total da IA: {elapsed:.1f}s\nPasta: {folder.name}\n\n" + "\n".join(stages)
+        + "\n\nChamadas ao modelo:\n" + "\n".join(calls) + "\n", encoding="utf-8")
     print(f"Ata gerada em {folder} ({elapsed:.0f}s)")
     return 0
