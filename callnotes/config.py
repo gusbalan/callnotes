@@ -33,7 +33,7 @@ DEFAULTS: dict = {
         "poll_interval_s": 3,
         "end_grace_s": 25,
         "auto_start": False,
-        "popup_timeout_s": 45,
+        "popup_timeout_s": 90,
         "popup_timeout_action": "ignore",
         "browser_fallback": True,
         "ignore_processes": ["python.exe", "pythonw.exe", "callnotes.exe"],
@@ -64,6 +64,12 @@ DEFAULTS: dict = {
     },
     "email": {"default_to": ""},
     "ui": {"consent_reminder": True},
+    "updates": {
+        "enabled": True,
+        "repo": "gusbalan/callnotes",   # GitHub Releases consultado pelo app
+        "check_interval_h": 6,
+        "auto_install": False,          # True = instala sozinho quando não houver call em andamento
+    },
 }
 
 

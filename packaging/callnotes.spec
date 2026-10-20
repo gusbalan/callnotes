@@ -22,7 +22,7 @@ for pkg in ("ctranslate2", "onnxruntime", "llama_cpp"):
 hiddenimports = (
     collect_submodules("pystray")
     + collect_submodules("llama_cpp")
-    + ["pyaudiowpatch", "win32timezone", "winotify"]
+    + ["pyaudiowpatch", "win32timezone", "winotify", "win32com.shell", "win32com.shell.shellcon"]
 )
 
 a = Analysis(  # noqa: F821

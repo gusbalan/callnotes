@@ -1,21 +1,40 @@
-"""Linha de comando: `python -m callnotes <comando>`
+"""Linha de comando: `CallNotes.exe <comando>` (ou `python -m callnotes <comando>`)
 
-  agent                      inicia o agente (o mesmo que run.pyw)
-  detect                     mostra o que está usando o microfone / calls detectadas
-  process --mic a.wav --system b.wav [--platform Teams] [--context "Parceiro X"]
-                             gera ata + e-mail a partir de áudios já gravados
-  draft [pasta]              abre o editor do rascunho (padrão: a ata mais recente)
-  models download [--dest D] baixa os modelos de IA (usado no build do instalador offline)
+  detect                       mostra o que está usando o microfone / reuniões reconhecidas
+  process --mic a.wav --system b.wav [--platform Teams]
+                               gera ata + e-mail a partir de áudios já gravados
+  summarize-text arq.txt --out pasta
+                               gera ata + e-mail a partir de uma transcrição em texto
+  draft [pasta]                abre o editor do rascunho (padrão: a reunião mais recente)
+  models download|status [--dest D] [--only whisper|llm]
+                               baixa / verifica os modelos de IA
+  selftest [--out arquivo]     confere bibliotecas, IA e interface (usado no build)
 """
 from __future__ import annotations
 
 import argparse
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
 
+def _segments_from_text(text: str):
+    from .library import _TS_LINE
+    from .transcriber import Segment
+
+    segs = []
+    for line in text.splitlines():
+        m = _TS_LINE.match(line.strip())
+        if m:
+            h, mi, s = (int(x) for x in m.group(1).split(":"))
+            start = h * 3600 + mi * 60 + s
+            segs.append(Segment(start, start + 1, m.group(2).strip(), m.group(3).strip()))
+    return segs
+
+
 def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(prog="callnotes")
+    p = argparse.ArgumentParser(prog="CallNotes")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("agent")
     sub.add_parser("detect")
@@ -23,39 +42,55 @@ def main(argv: list[str] | None = None) -> None:
     pr.add_argument("--mic", type=Path)
     pr.add_argument("--system", type=Path)
     pr.add_argument("--platform", default="Gravação importada")
-    pr.add_argument("--context", default="")
     pr.add_argument("--duration-min", type=float, default=0)
-    pr.add_argument("--no-window", action="store_true", help="não abre o editor do rascunho")
+    st = sub.add_parser("summarize-text")
+    st.add_argument("file", type=Path)
+    st.add_argument("--out", type=Path, required=True)
     dr = sub.add_parser("draft")
     dr.add_argument("folder", nargs="?", type=Path)
     md = sub.add_parser("models")
     md.add_argument("action", choices=["download", "status"])
     md.add_argument("--dest", type=Path)
+    md.add_argument("--only", choices=["whisper", "llm"])
+    sf = sub.add_parser("selftest")
+    sf.add_argument("--out", type=Path)
     args = p.parse_args(argv)
+
+    from .agent import setup_logging
+    from .config import load_config
 
     if args.cmd == "agent":
         from .agent import main as agent_main
-        agent_main()
-    elif args.cmd == "detect":
+        agent_main([])
+        return
+    setup_logging()
+
+    if args.cmd == "detect":
         from .detector import diagnose
         diagnose()
+
     elif args.cmd == "process":
-        from .agent import setup_logging
-        from .config import load_config
         from .pipeline import build_meta, run_pipeline
 
-        setup_logging()
         if not args.mic and not args.system:
             p.error("informe --mic e/ou --system")
         paths = {k: v for k, v in (("mic", args.mic), ("system", args.system)) if v}
-        meta = build_meta(args.platform, "", args.context, datetime.now(), args.duration_min * 60)
+        meta = build_meta(args.platform, "", "", datetime.now(), args.duration_min * 60)
         folder, _ = run_pipeline(load_config(), paths, meta)
         print(f"Ata gerada em: {folder}")
-        if not args.no_window:
-            from .email_window import open_standalone
-            open_standalone(folder)
+
+    elif args.cmd == "summarize-text":
+        sys.exit(summarize_text(load_config(), args.file, args.out))
+
+    elif args.cmd == "draft":
+        from .email_window import latest_note_folder, open_standalone
+
+        folder = args.folder or latest_note_folder(load_config()["output"]["notes_dir"])
+        if not folder:
+            p.error("nenhuma reunião encontrada")
+        open_standalone(folder)
+
     elif args.cmd == "models":
-        from .config import load_config
         from .models import download_all, llm_path, pending_downloads, whisper_dir
 
         cfg = load_config()
@@ -64,21 +99,56 @@ def main(argv: list[str] | None = None) -> None:
             print("Linguagem:  ", llm_path(cfg) or "não encontrado")
             return
         files = pending_downloads(cfg, dest_base=args.dest, force=bool(args.dest))
+        if args.only == "llm":
+            files = [f for f in files if f.dest.suffix == ".gguf"]
+        elif args.only == "whisper":
+            files = [f for f in files if f.dest.suffix != ".gguf"]
         last = {"pct": -1}
 
         def progress(label, done, total):
             pct = int(done * 100 / total) if total else 0
-            if pct != last["pct"] and pct % 5 == 0:
+            if pct != last["pct"] and pct % 10 == 0:
                 last["pct"] = pct
                 print(f"{label}: {pct}%", flush=True)
 
         download_all(files, progress)
         print("Modelos prontos.")
-    elif args.cmd == "draft":
-        from .config import load_config
-        from .email_window import latest_note_folder, open_standalone
 
-        folder = args.folder or latest_note_folder(load_config()["output"]["notes_dir"])
-        if not folder:
-            p.error("nenhuma ata encontrada")
-        open_standalone(folder)
+    elif args.cmd == "selftest":
+        from .selftest import run_selftest
+        sys.exit(run_selftest(args.out))
+
+
+def summarize_text(cfg: dict, file: Path, out: Path) -> int:
+    """Roda só a parte de IA sobre uma transcrição pronta (usado na avaliação do build)."""
+    import logging
+
+    from .output import save_note
+    from .pipeline import build_meta, make_llm
+    from .summarizer import LocalSummarizer
+
+    log = logging.getLogger("callnotes.eval")
+    text = file.read_text(encoding="utf-8")
+    segments = _segments_from_text(text)
+    duration = segments[-1].start if segments else 0
+    meta = build_meta("Microsoft Teams", "", "", datetime.now(), duration)
+    llm = make_llm(cfg)
+    t0 = time.time()
+    stages: list[str] = []
+
+    def progress(msg: str) -> None:
+        stages.append(f"{time.time() - t0:6.1f}s  {msg}")
+        log.info(msg)
+
+    try:
+        ata = LocalSummarizer(cfg, llm, progress).summarize(text, meta)
+    finally:
+        llm.close()
+    elapsed = time.time() - t0
+    out.mkdir(parents=True, exist_ok=True)
+    folder = save_note(ata, meta, segments, out)
+    (out / "eval.txt").write_text(
+        f"Tempo total da IA: {elapsed:.1f}s\nPasta: {folder.name}\n\n" + "\n".join(stages) + "\n",
+        encoding="utf-8")
+    print(f"Ata gerada em {folder} ({elapsed:.0f}s)")
+    return 0

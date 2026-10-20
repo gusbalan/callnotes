@@ -180,3 +180,37 @@ def test_model_discovery_and_pending(tmp_path, monkeypatch):
     gguf.write_bytes(b"x")
     assert models.whisper_dir(cfg) == wdir and models.llm_path(cfg) == gguf
     assert models.pending_downloads(cfg) == []
+
+
+# ----------------------------------------------------- filtro de conversa paralela
+def test_off_topic_topics_are_discarded_and_listed():
+    from callnotes.summarizer import is_filler
+
+    class OffTopicLLM(FakeLLM):
+        def chat(self, system, user, schema=None, max_tokens=0, temperature=None):
+            if schema is CHUNK_SCHEMA:
+                self.calls.append(("json", user))
+                return {"participantes": [], "topicos": [
+                    {"titulo": "Jogo do Palmeiras", "tipo": "fora_do_tema", "inicio": "00:00:15",
+                     "resumo": "", "pontos": [{"descricao": "Gol no fim", "categoria": "visao_geral",
+                                               "responsavel": None, "prazo": None}]},
+                    {"titulo": "POC PAM360", "tipo": "negocio", "inicio": "00:00:37", "resumo": "Escopo.",
+                     "pontos": [{"descricao": "300 contas", "categoria": "visao_geral",
+                                 "responsavel": None, "prazo": None}]}]}
+            return super().chat(system, user, schema, max_tokens, temperature)
+
+    llm = OffTopicLLM()
+    ata = LocalSummarizer(copy.deepcopy(CFG), llm).summarize(TRANSCRIPT, {"platform": "Teams"})
+    assert [t["titulo"] for t in ata["topicos"]] == ["POC PAM360"]
+    assert ata["assuntos_descartados"] == ["Jogo do Palmeiras"]
+    sent = llm.calls[0][1]
+    assert "Tudo certo?" not in sent or "Bom dia, Marina!" in sent   # falas vazias filtradas
+    assert is_filler("[00:00:01] Participantes: Tá me ouvindo?")
+    assert not is_filler("[00:00:01] Participantes: Sim, são 300 contas privilegiadas.")
+
+
+def test_chunk_schema_has_relevance_field():
+    item = CHUNK_SCHEMA["properties"]["topicos"]["items"]
+    assert item["properties"]["tipo"]["enum"] == ["negocio", "fora_do_tema"]
+    assert "tipo" in item["required"]
+    assert "fora_do_tema" in prompts.chunk_system(CFG)

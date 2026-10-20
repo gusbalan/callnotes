@@ -10,11 +10,21 @@
 # -WithModels  embute os modelos de IA (~3 GB) -> instalador 100% offline.
 param(
     [switch]$WithModels,
-    [string]$Version = "0.2.0"
+    [string]$Version = ""
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $root
+
+# A versão vem de callnotes/__init__.py; se -Version for passado, ele prevalece e é gravado lá.
+$init = "callnotes\__init__.py"
+if ($Version) {
+    (Get-Content $init -Raw) -replace '__version__ = "[^"]*"', "__version__ = `"$Version`"" |
+        Set-Content $init -NoNewline -Encoding utf8
+} else {
+    $Version = [regex]::Match((Get-Content $init -Raw), '__version__ = "([^"]+)"').Groups[1].Value
+}
+Write-Host "==> CallNotes $Version"
 
 function Run($exe, [string[]]$argList) {
     & $exe @argList
@@ -46,6 +56,11 @@ if ($WithModels) {
 Write-Host "==> Empacotando o executável"
 Run $py @("-m", "PyInstaller", "packaging\callnotes.spec", "--noconfirm", "--clean",
           "--distpath", "dist", "--workpath", "build")
+
+Write-Host "==> Autoteste do executável"
+$st = Start-Process "dist\CallNotes\CallNotes.exe" -ArgumentList "selftest", "--out", "selftest.txt" -Wait -PassThru
+Get-Content "selftest.txt"
+if ($st.ExitCode -ne 0) { throw "Autoteste do executável falhou" }
 
 Write-Host "==> Gerando o instalador"
 $iscc = @(

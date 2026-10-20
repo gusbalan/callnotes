@@ -1,7 +1,11 @@
 """Gera a ata e o e-mail 100% localmente, em etapas que cabem num modelo pequeno:
 
+0. Falas vazias ("ok", "tá me ouvindo?", "deixa eu compartilhar") são removidas
+   antes de ir para o modelo.
 1. A transcrição é dividida em trechos (~2.500 tokens). Para cada trecho o modelo
-   extrai tópicos e pontos categorizados (JSON forçado por gramática).
+   extrai tópicos e pontos categorizados (JSON forçado por gramática) e marca
+   cada tópico como "negocio" ou "fora_do_tema" (futebol, clima, vida pessoal,
+   piadas, problemas de áudio...). Tópicos fora do tema são descartados.
 2. Tópicos vizinhos com o mesmo assunto são unidos; itens de ação e próximos
    passos são derivados dos pontos (consistência garantida por código).
 3. O modelo escreve título + visão geral a partir dos tópicos.
@@ -34,6 +38,7 @@ CHUNK_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "titulo": {"type": "string"},
+                    "tipo": {"type": "string", "enum": ["negocio", "fora_do_tema"]},
                     "inicio": {"type": "string"},
                     "resumo": {"type": "string"},
                     "pontos": {
@@ -50,7 +55,7 @@ CHUNK_SCHEMA = {
                         },
                     },
                 },
-                "required": ["titulo", "inicio", "resumo", "pontos"],
+                "required": ["titulo", "tipo", "inicio", "resumo", "pontos"],
             },
         },
         "participantes": {"type": "array", "items": {"type": "string"}},
@@ -79,6 +84,22 @@ def _clean_str(v) -> str | None:
     return None if _norm(v) in ("", "null", "none", "nenhum", "na", "nao informado", "nao mencionado") else v
 
 
+FILLER = re.compile(
+    r"^(ok|okay|t[aá]|beleza|blz|uhum|aham|hum+|sim|n[aã]o|certo|isso|claro|perfeito|show|"
+    r"bom dia|boa tarde|boa noite|tudo bem|tudo certo|tchau|valeu|obrigad[oa]|"
+    r"(voc[eê] )?(t[aá] )?me ouvindo|consegue(m)? me ouvir|t[aá] me escutando|"
+    r"deixa eu compartilhar( a| minha)*( tela)?|consegue(m)? ver (a )?minha tela|t[aá] travando|caiu|"
+    r"(um )?minuto|s[oó] um (minuto|segundo)|pode falar)[\s.!?,]*$", re.I)
+_LINE = re.compile(r"^\[[\d:]+\]\s*[^:]+:\s*(.*)$")
+
+
+def is_filler(line: str) -> bool:
+    """Fala curta sem conteúdo (cumprimento, confirmação, problema de áudio)."""
+    m = _LINE.match(line)
+    text = (m.group(1) if m else line).strip()
+    return not text or (len(text) <= 40 and bool(FILLER.match(text)))
+
+
 def chunk_lines(lines: list[str], budget: int, count: Callable[[str], int]) -> list[str]:
     chunks: list[str] = []
     cur: list[str] = []
@@ -95,9 +116,13 @@ def chunk_lines(lines: list[str], budget: int, count: Callable[[str], int]) -> l
     return chunks
 
 
-def clean_topics(raw: list[dict] | None) -> list[dict]:
+def clean_topics(raw: list[dict] | None, discarded: list[str] | None = None) -> list[dict]:
     out = []
     for t in raw or []:
+        if t.get("tipo") == "fora_do_tema":
+            if discarded is not None and _clean_str(t.get("titulo")):
+                discarded.append(t["titulo"].strip())
+            continue
         pontos = []
         for p in t.get("pontos") or []:
             desc = _clean_str(p.get("descricao"))
@@ -197,11 +222,12 @@ class LocalSummarizer:
 
     def summarize(self, transcript: str, meta: dict) -> dict:
         me = self.cfg["user"]["name"]
-        lines = [line for line in transcript.splitlines() if line.strip()]
+        lines = [line for line in transcript.splitlines() if line.strip() and not is_filler(line)]
         chunks = chunk_lines(lines, int(self.cfg["llm"]["chunk_tokens"]), self.llm.count_tokens)
 
         topics: list[dict] = []
         people: list[str] = []
+        discarded: list[str] = []
         for i, chunk in enumerate(chunks, 1):
             self.progress(f"Analisando a conversa ({i}/{len(chunks)})")
             data = self._json(prompts.chunk_system(self.cfg),
@@ -209,7 +235,7 @@ class LocalSummarizer:
             if not data:
                 log.error("Trecho %d não pôde ser analisado", i)
                 continue
-            topics += clean_topics(data.get("topicos"))
+            topics += clean_topics(data.get("topicos"), discarded)
             people += data.get("participantes") or []
         topics = merge_topics(topics)
         acoes, passos = derive_items(topics)
@@ -230,4 +256,15 @@ class LocalSummarizer:
 
         return {"titulo": titulo, "participantes": dedupe_people(people, me),
                 "visao_geral": visao, "topicos": topics, "itens_de_acao": acoes,
-                "proximos_passos": passos, "email": email}
+                "proximos_passos": passos, "email": email,
+                "assuntos_descartados": _dedupe_titles(discarded)}
+
+
+def _dedupe_titles(titles: list[str]) -> list[str]:
+    seen, out = set(), []
+    for t in titles:
+        k = _norm(t)
+        if k and k not in seen:
+            seen.add(k)
+            out.append(t)
+    return out

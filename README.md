@@ -34,16 +34,24 @@ computador. A IA (transcrição + modelo de linguagem) vem embutida e roda na CP
 3. Pronto: o ícone azul de microfone fica na bandeja, perto do relógio.
 
 ### Usar
-- Entrou numa call → popup no canto da tela. Opcionalmente diga com quem é a
-  call (melhora o e-mail) e clique **Transcrever**. O ícone fica vermelho.
-- Desligou → o CallNotes processa a call (o ícone mostra a etapa). Ao terminar,
-  chega a notificação **Ata pronta** e abre o editor do e-mail: edite Para,
-  Assunto e Mensagem, clique **Copiar e-mail** e cole no seu cliente de e-mail.
-  **Salvar** (Ctrl+S) grava as edições junto da ata.
-- Atas ficam em `Documentos\CallNotes\<data>_<título>\` (`ata.md`, `ata.json`,
-  `transcricao.txt`, `email.txt`).
-- Menu da bandeja: gravação manual, parar e gerar ata, último rascunho, pasta de
-  atas, configurações, diagnóstico de detecção, log.
+- **Janela principal** (abre ao clicar no CallNotes no menu Iniciar ou no ícone
+  da bandeja): à esquerda, todas as reuniões já feitas, agrupadas por data e com
+  busca; à direita, a reunião selecionada em abas — **Resumo** (visão geral,
+  itens de ação, próximos passos), **Tópicos**, **E-mail** (editor do follow-up,
+  salva sozinho) e **Transcrição**. Fechar a janela só a esconde: o CallNotes
+  continua na bandeja vigiando as reuniões.
+- **Reunião começou** → popup no canto superior direito: **Reunião iniciada**,
+  com **Iniciar transcrição** e **Encerrar** (vermelho, dispensa). Ao iniciar, o
+  popup vira um indicador com cronômetro e **Encerrar** para a gravação. Também
+  dá para gravar pela janela (**Gravar agora**).
+- **Reunião terminou** → o CallNotes processa (o andamento aparece na lista) e
+  abre a reunião na aba **E-mail**. Conversas paralelas (futebol, clima, vida
+  pessoal, problemas de áudio…) são descartadas pela IA e só citadas no rodapé
+  do resumo.
+- Cada reunião fica numa pasta própria em `Documentos\CallNotes\` (`ata.json`,
+  `ata.md`, `transcricao.txt`, `email.txt`). **Excluir** manda para a Lixeira.
+- **Atualizações**: o CallNotes verifica o GitHub a cada 6 horas; quando há
+  versão nova, aparece uma faixa azul **Atualizar agora** na janela.
 
 ### Quanto tempo leva
 Tudo roda na sua CPU. Num notebook corporativo típico, uma call de 1 hora leva

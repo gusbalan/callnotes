@@ -68,6 +68,9 @@ def render_markdown(ata: dict, meta: dict, segments: list[Segment]) -> str:
             L.append(f"- **[{tag}]** {p['descricao']}{_owner(p)}")
         L.append("")
 
+    if ata.get("assuntos_descartados"):
+        L += ["_Conversas paralelas ignoradas: " + ", ".join(ata["assuntos_descartados"]) + "._", ""]
+
     L += render_email_section(ata.get("email") or {}).split("\n")
 
     L += ["## Transcrição completa", "", "<details><summary>Expandir</summary>", "",
@@ -75,10 +78,23 @@ def render_markdown(ata: dict, meta: dict, segments: list[Segment]) -> str:
     return "\n".join(L)
 
 
+def meta_to_json(meta: dict) -> dict:
+    return {"platform": meta.get("platform", ""), "window_title": meta.get("title", ""),
+            "context": meta.get("context", ""), "started_at": meta["started_at"].isoformat(),
+            "date": meta.get("date", ""), "duration_min": meta.get("duration_min")}
+
+
 def save_note(ata: dict, meta: dict, segments: list[Segment], notes_dir: str | Path) -> Path:
+    """Cada reunião fica numa pasta própria: ata.json (fonte da verdade, com
+    `meta`), ata.md, transcricao.txt e email.txt."""
     stamp = meta["started_at"].strftime("%Y-%m-%d_%H%M")
-    folder = Path(notes_dir) / f"{stamp}_{slugify(ata.get('titulo') or meta.get('platform', 'call'))}"
+    base = Path(notes_dir) / f"{stamp}_{slugify(ata.get('titulo') or meta.get('platform', 'call'))}"
+    folder, n = base, 2
+    while (folder / "ata.json").exists():          # nunca sobrescreve outra reunião
+        folder = base.with_name(f"{base.name}-{n}")
+        n += 1
     folder.mkdir(parents=True, exist_ok=True)
+    ata["meta"] = meta_to_json(meta)
     (folder / "ata.md").write_text(render_markdown(ata, meta, segments), encoding="utf-8")
     (folder / "ata.json").write_text(json.dumps(ata, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / "transcricao.txt").write_text(transcript_to_text(segments), encoding="utf-8")

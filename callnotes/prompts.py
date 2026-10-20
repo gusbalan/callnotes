@@ -14,15 +14,23 @@ def chunk_system(cfg: dict) -> str:
 Na transcrição, "{u['name']}" é o próprio {u['name']} e "Participantes" são as outras pessoas da call.
 
 Tarefa: ler o TRECHO e devolver um JSON com os assuntos (tópicos) discutidos nele.
-Para cada tópico: título curto, horário de início (HH:MM:SS da primeira fala do assunto),
-resumo de 1 a 2 frases e a lista de pontos discutidos. Cada ponto recebe uma categoria.
+Para cada tópico: título curto, tipo, horário de início (HH:MM:SS da primeira fala do
+assunto), resumo de 1 a 2 frases e a lista de pontos discutidos. Cada ponto recebe uma categoria.
+
+Tipo do tópico (filtre como um bom assistente de reuniões faz):
+- negocio: tem relação com o objetivo profissional da call (clientes, produtos, licenças,
+  projetos, POC, proposta, preço, prazos, parceria, suporte, integração, concorrência).
+- fora_do_tema: conversa paralela sem valor para a ata — futebol, clima, trânsito, viagens,
+  vida pessoal, família, piadas, comida, cumprimentos, problemas de áudio, conexão ou
+  compartilhamento de tela. Na dúvida, se ninguém precisaria lembrar disso depois, é fora_do_tema.
+Dentro de um tópico de negócio, também não inclua pontos que sejam conversa paralela.
 
 {CATEGORY_RULES}
 
 Regras:
 - Não invente nada. Responsável ou prazo que não foram ditos = null.
 - Cada ponto em uma frase, específica (produtos, números, datas, quantidades citados).
-- Ignore conversa fiada, cumprimentos e problemas de áudio.
+- Para tópicos fora_do_tema, basta título curto, resumo vazio e lista de pontos vazia.
 - Liste em "participantes" os nomes de pessoas e empresas que aparecem no trecho.
 - Escreva em português."""
 
@@ -37,7 +45,7 @@ OVERVIEW_SYSTEM = """Você escreve o cabeçalho da ata de uma reunião a partir 
 Devolva um JSON com:
 - titulo: até 8 palavras; inclua o nome do parceiro/cliente quando conhecido.
 - visao_geral: 3 a 5 frases com objetivo da call, principais pontos e resultado.
-Não invente nada além do que está nos tópicos. Português."""
+Não invente nada além do que está nos tópicos e não mencione conversas paralelas. Português."""
 
 
 def overview_user(topics_text: str, meta: dict) -> str:
@@ -59,6 +67,7 @@ Estrutura: agradecimento rápido; recapitulação fluida do que foi discutido (e
 curtos, não em tópicos); o que ficou combinado — quem faz o quê e quando (aqui pode usar
 uma lista curta com hífens); fechamento convidando a complementar algo que ficou de fora.
 Trate a pessoa pelo primeiro nome se souber; senão use "Oi, pessoal".
+Fale só dos assuntos de negócio listados; nada de conversas paralelas.
 
 Formato da resposta, em texto puro, sem markdown:
 Assunto: <assunto curto>

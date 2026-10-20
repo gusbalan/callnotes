@@ -1,6 +1,12 @@
 # Gera o instalador do CallNotes num servidor Windows do GitHub.
-# GitHub > aba Actions > "Build Windows installer" > Run workflow.
-# O instalador fica disponível para download no fim da execução (Artifacts).
+#
+# - Push de uma tag vX.Y.Z  -> build + autoteste + avaliação da IA + Release
+#   (o app instalado encontra a Release e se atualiza sozinho).
+# - Actions > "Build Windows installer" > Run workflow -> build manual
+#   (marque "Embutir os modelos" para o instalador offline).
+#
+# O relatório (autoteste do .exe, ata gerada pela IA a partir de
+# tests/sample_call.txt, tempos e log) é publicado no branch `ci-report`.
 name: Build Windows installer
 
 on:
@@ -10,17 +16,16 @@ on:
         description: "Embutir os modelos de IA (instalador offline, ~3 GB)"
         type: boolean
         default: false
-      version:
-        description: "Versão"
-        type: string
-        default: "0.2.0"
   push:
     tags: ["v*"]
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -28,19 +33,62 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build
+      - name: Build + autoteste do executável
         shell: pwsh
         run: |
-          $version = "${{ inputs.version }}"
-          if (-not $version) { $version = "${{ github.ref_name }}".TrimStart("v") }
-          if ("${{ inputs.with_models }}" -eq "true") {
-            ./packaging/build.ps1 -Version $version -WithModels
-          } else {
-            ./packaging/build.ps1 -Version $version
-          }
+          $version = ""
+          if ("${{ github.ref_type }}" -eq "tag") { $version = "${{ github.ref_name }}".TrimStart("v") }
+          $buildArgs = @{}
+          if ($version) { $buildArgs.Version = $version }
+          if ("${{ inputs.with_models }}" -eq "true") { $buildArgs.WithModels = $true }
+          ./packaging/build.ps1 @buildArgs
+
+      - name: Avaliação da IA local (call de exemplo)
+        if: ${{ inputs.with_models != true }}
+        shell: pwsh
+        timeout-minutes: 40
+        run: |
+          $exe = "dist\CallNotes\CallNotes.exe"
+          $p = Start-Process $exe -ArgumentList "models", "download", "--only", "llm" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Falha ao baixar o modelo de linguagem" }
+          $p = Start-Process $exe -ArgumentList "summarize-text", "tests\sample_call.txt", "--out", "eval" -Wait -PassThru
+          Get-Content "eval\eval.txt"
+          if ($p.ExitCode -ne 0) { throw "Falha na avaliação da IA" }
+
+      - name: Publicar relatório no branch ci-report
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force report | Out-Null
+          if (Test-Path selftest.txt) { Copy-Item selftest.txt report\ }
+          if (Test-Path eval) { Copy-Item eval\* report\ -Recurse -Force }
+          $log = Join-Path $env:LOCALAPPDATA "CallNotes\callnotes.log"
+          if (Test-Path $log) { Copy-Item $log report\callnotes.log }
+          Get-ChildItem packaging\Output -ErrorAction SilentlyContinue |
+            ForEach-Object { "$($_.Name)  $([int]($_.Length / 1MB)) MB" } | Set-Content report\output.txt
+          "run: ${{ github.run_id }}  ref: ${{ github.ref_name }}  sha: ${{ github.sha }}  models: ${{ inputs.with_models }}" |
+            Set-Content report\run.txt
+          git config user.name "callnotes-ci"
+          git config user.email "callnotes-ci@users.noreply.github.com"
+          git checkout --orphan ci-report
+          git rm -r -q --cached .
+          git add -f report
+          git commit -q -m "CI report ${{ github.run_id }}"
+          git push -f origin ci-report
 
       - uses: actions/upload-artifact@v4
         with:
           name: CallNotes-Setup
           path: packaging/Output/*
           compression-level: 0
+
+      - name: Publicar Release (atualização automática)
+        if: ${{ github.ref_type == 'tag' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $setup = Get-ChildItem "packaging\Output\CallNotes-Setup-*.exe" | Select-Object -First 1
+          $notes = "Instalador do CallNotes $($tag.TrimStart('v')). Quem já tem o CallNotes instalado recebe esta versão automaticamente."
+          gh release create $tag $setup.FullName --title "CallNotes $($tag.TrimStart('v'))" --notes $notes

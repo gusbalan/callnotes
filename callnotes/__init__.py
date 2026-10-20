@@ -1,2 +1,2 @@
-"""CallNotes — transcrição e atas automáticas de calls no Windows."""
-__version__ = "0.1.0"
+"""CallNotes — atas automáticas de reuniões com IA local, no Windows."""
+__version__ = "0.3.0"

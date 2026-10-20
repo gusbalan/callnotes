@@ -3,7 +3,7 @@
 ; Instala para o usuário atual, sem precisar de administrador.
 
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.3.0"
 #endif
 
 [Setup]
@@ -49,11 +49,13 @@ Source: "models\*"; DestDir: "{app}\models"; Flags: ignoreversion recursesubdirs
 [Icons]
 Name: "{group}\CallNotes"; Filename: "{app}\CallNotes.exe"
 Name: "{group}\Desinstalar CallNotes"; Filename: "{uninstallexe}"
-Name: "{userstartup}\CallNotes"; Filename: "{app}\CallNotes.exe"; Tasks: startup
+Name: "{userstartup}\CallNotes"; Filename: "{app}\CallNotes.exe"; Parameters: "--background"; Tasks: startup
 Name: "{userdesktop}\CallNotes"; Filename: "{app}\CallNotes.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\CallNotes.exe"; Description: "Abrir o CallNotes agora"; Flags: nowait postinstall skipifsilent
+; Atualização automática (instalação silenciosa): reabre o app sozinho
+Filename: "{app}\CallNotes.exe"; Parameters: "--background"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM CallNotes.exe"; Flags: runhidden; RunOnceId: "KillCallNotes"

@@ -12,7 +12,7 @@ detection:
   poll_interval_s: 3
   end_grace_s: 25          # segundos sem o app usar o microfone = call encerrada
   auto_start: false        # true = grava sem perguntar
-  popup_timeout_s: 45
+  popup_timeout_s: 90
   popup_timeout_action: ignore   # ignore | record (o que fazer se você não clicar)
   browser_fallback: true   # pergunta mesmo quando não reconhece a aba do navegador
 
@@ -43,3 +43,8 @@ email:
 
 ui:
   consent_reminder: true
+
+updates:
+  enabled: true            # procura versões novas no GitHub
+  check_interval_h: 6
+  auto_install: false      # true = instala sozinho quando não houver reunião em andamento
