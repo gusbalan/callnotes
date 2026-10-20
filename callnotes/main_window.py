@@ -270,7 +270,10 @@ class MainWindow:
         c = self.content = tk.Frame(self.win, bg=T.PANEL)
         c.grid(row=0, column=1, sticky="nsew")
 
-        self.banner = tk.Frame(c, bg=T.BLUE)
+        # A faixa de atualização vive num espaço fixo no topo (vazio quando não há atualização).
+        self.banner_slot = tk.Frame(c, bg=T.PANEL)
+        self.banner_slot.pack(fill="x", side="top")
+        self.banner = tk.Frame(self.banner_slot, bg=T.BLUE)
         self.banner_lbl = tk.Label(self.banner, text="", bg=T.BLUE, fg="white", font=(T.FONT, 10))
         self.banner_lbl.pack(side="left", padx=16, pady=8)
         self.banner_btn = tk.Button(self.banner, text="Atualizar agora", relief="flat", bd=0,
@@ -469,7 +472,7 @@ class MainWindow:
     def show_update(self, version: str | None) -> None:
         if version:
             self.banner_lbl.config(text=f"Nova versão do CallNotes disponível: {version}")
-            self.banner.pack(fill="x", before=self.detail if self.detail.winfo_ismapped() else self.empty)
+            self.banner.pack(fill="x")
         else:
             self.banner.pack_forget()
 
