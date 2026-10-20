@@ -1,6 +1,7 @@
 # Gera o instalador do CallNotes num servidor Windows do GitHub.
 #
-# - Push de uma tag vX.Y.Z  -> build + autoteste + avaliação da IA + Release
+# - Run workflow com "Publicar Release" marcado (ou push de uma tag vX.Y.Z)
+#   -> build + autoteste + avaliação da IA + Release v<versão de callnotes/__init__.py>
 #   (o app instalado encontra a Release e se atualiza sozinho).
 # - Actions > "Build Windows installer" > Run workflow -> build manual
 #   (marque "Embutir os modelos" para o instalador offline).
@@ -14,6 +15,10 @@ on:
     inputs:
       with_models:
         description: "Embutir os modelos de IA (instalador offline, ~3 GB)"
+        type: boolean
+        default: false
+      publish_release:
+        description: "Publicar Release (dispara a atualização automática nos apps instalados)"
         type: boolean
         default: false
   push:
@@ -83,12 +88,13 @@ jobs:
           compression-level: 0
 
       - name: Publicar Release (atualização automática)
-        if: ${{ github.ref_type == 'tag' }}
+        if: ${{ github.ref_type == 'tag' || inputs.publish_release == true }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $version = [regex]::Match((Get-Content "callnotes\__init__.py" -Raw), '__version__ = "([^"]+)"').Groups[1].Value
+          $tag = "v$version"
           $setup = Get-ChildItem "packaging\Output\CallNotes-Setup-*.exe" | Select-Object -First 1
           $notes = "Instalador do CallNotes $($tag.TrimStart('v')). Quem já tem o CallNotes instalado recebe esta versão automaticamente."
-          gh release create $tag $setup.FullName --title "CallNotes $($tag.TrimStart('v'))" --notes $notes
+          gh release create $tag $setup.FullName --target "${{ github.sha }}" --title "CallNotes $($tag.TrimStart('v'))" --notes $notes

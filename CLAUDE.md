@@ -50,8 +50,11 @@ Empacotamento: `packaging/callnotes.spec` (PyInstaller onedir), `packaging/insta
 
 ## Release (atualização automática)
 1. Atualize `__version__` em `callnotes/__init__.py`.
-2. Commit + `git tag vX.Y.Z` + push da tag.
-3. O workflow gera o instalador, roda o autoteste e a avaliação da IA, publica o
+2. Commit + push no `main`.
+3. Dispare o workflow com `publish_release=true` (Actions > Run workflow, ou
+   `gh api -X POST repos/gusbalan/callnotes/actions/workflows/build-windows.yml/dispatches
+   -f ref=main -f "inputs[publish_release]=true"`). Push de tag `vX.Y.Z` também funciona.
+4. O workflow gera o instalador, roda o autoteste e a avaliação da IA, publica o
    relatório no branch `ci-report` e cria a Release com `CallNotes-Setup-X.Y.Z.exe`.
    Os apps instalados encontram a Release e oferecem a atualização.
    (O repositório precisa ser público para o app consultar a Release sem token.)
