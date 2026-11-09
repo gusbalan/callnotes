@@ -195,11 +195,6 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 packaging\installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
           Get-ChildItem packaging\Output
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ManageEngine-CallNotes-Agent-Setup
-          path: ${{ env.APP_DIR }}/agent/packaging/Output/*.exe
-          compression-level: 0
       - name: Publicar Release do agente
         if: ${{ inputs.publish_agent }}
         shell: pwsh
