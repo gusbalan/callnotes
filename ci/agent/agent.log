@@ -1,0 +1,49 @@
+2026-11-09 22:13:28,599 CRITICAL me_agent: Erro não tratado:
+Traceback (most recent call last):
+  File "numpy\_core\__init__.py", line 24, in <module>
+  File "PyInstaller\loader\pyimod02_importers.py", line 384, in exec_module
+  File "numpy\_core\multiarray.py", line 11, in <module>
+ModuleNotFoundError: No module named 'numpy._core._exceptions'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "run_agent.pyw", line 21, in <module>
+    main()
+  File "me_agent\agent.py", line 447, in main
+    from .selftest import run
+  File "PyInstaller\loader\pyimod02_importers.py", line 384, in exec_module
+  File "me_agent\selftest.py", line 9, in <module>
+    import numpy as np
+  File "PyInstaller\loader\pyimod02_importers.py", line 384, in exec_module
+  File "numpy\__init__.py", line 122, in <module>
+  File "PyInstaller\loader\pyimod02_importers.py", line 384, in exec_module
+  File "numpy\__config__.py", line 4, in <module>
+  File "PyInstaller\loader\pyimod02_importers.py", line 384, in exec_module
+  File "numpy\_core\__init__.py", line 85, in <module>
+ImportError: 
+
+IMPORTANT: PLEASE READ THIS FOR ADVICE ON HOW TO SOLVE THIS ISSUE!
+
+Importing the numpy C-extensions failed. This error can happen for
+many reasons, often due to issues with your setup or how NumPy was
+installed.
+
+We have compiled some common reasons and troubleshooting tips at:
+
+    https://numpy.org/devdocs/user/troubleshooting-importerror.html
+
+Please note and check the following:
+
+  * The Python version is: Python 3.12 from "D:\a\callnotes\callnotes\manageengine-callnotes\agent\dist\CallNotesAgent\CallNotesAgent.exe"
+  * The NumPy version is: "2.5.4"
+
+and make sure that they are the versions you expect.
+
+Please carefully study the information and documentation linked above.
+This is unlikely to be a NumPy issue but will be caused by a bad install
+or environment on your machine.
+
+Original error was: No module named 'numpy._core._exceptions'
+
+

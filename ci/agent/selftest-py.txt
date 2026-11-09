@@ -1,0 +1,19 @@
+Agente selftest — OK
+
+OK    versão — 0.1.0
+OK    win32api
+OK    win32event
+OK    win32gui
+OK    win32process
+OK    winreg
+OK    psutil
+OK    pystray
+OK    winotify
+OK    requests
+OK    PIL
+OK    tkinter
+OK    pyaudiowpatch
+OK    áudio WASAPI — 0 dispositivos
+OK    blocos de áudio — reamostragem 48k→16k e WAV
+OK    detector — Diagnóstico de detecção do CallNotes
+OK    interface — popup e tela de conexão
