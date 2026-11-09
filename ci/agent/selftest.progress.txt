@@ -1,0 +1,34 @@
+iniciando: versão
+OK    versão — 0.1.0
+iniciando: win32api
+OK    win32api
+iniciando: win32event
+OK    win32event
+iniciando: win32gui
+OK    win32gui
+iniciando: win32process
+OK    win32process
+iniciando: winreg
+OK    winreg
+iniciando: psutil
+OK    psutil
+iniciando: pystray
+OK    pystray
+iniciando: winotify
+OK    winotify
+iniciando: requests
+OK    requests
+iniciando: PIL
+OK    PIL
+iniciando: tkinter
+OK    tkinter
+iniciando: pyaudiowpatch
+OK    pyaudiowpatch
+iniciando: áudio WASAPI
+OK    áudio WASAPI — 0 dispositivos
+iniciando: blocos de áudio
+OK    blocos de áudio — reamostragem 48k→16k e WAV
+iniciando: detector
+OK    detector — Diagnóstico de detecção do CallNotes
+iniciando: interface
+OK    interface — popup e tela de conexão
