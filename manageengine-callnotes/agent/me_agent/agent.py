@@ -444,8 +444,14 @@ def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     setup_logging()
     if argv and argv[0] == "selftest":
-        from .selftest import run
-        sys.exit(run(argv[1] if len(argv) > 1 else None))
+        try:
+            from .selftest import run
+            code = run(argv[1] if len(argv) > 1 else None)
+        except BaseException:  # noqa: BLE001 — nunca abrir caixa de erro em execução automática
+            out = Path(argv[1] if len(argv) > 1 else "selftest.txt")
+            out.write_text("Agente selftest — FALHOU\n\n" + traceback.format_exc(), encoding="utf-8")
+            code = 1
+        sys.exit(code)
     log.info("Agente %s iniciando", __version__)
     if not _single_instance():
         return

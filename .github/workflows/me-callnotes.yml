@@ -165,7 +165,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}/agent
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pyinstaller==6.11.1
+          python -m pip install -r requirements.txt "pyinstaller>=6.11" pyinstaller-hooks-contrib
       - name: Empacotar (PyInstaller)
         shell: pwsh
         timeout-minutes: 10

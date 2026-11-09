@@ -9,7 +9,7 @@ a = Analysis(  # noqa: F821
     [os.path.join(ROOT, "run_agent.pyw")],
     pathex=[ROOT],
     datas=[(os.path.join(SPECPATH, "icon.ico"), ".")],
-    hiddenimports=collect_submodules("pystray") + ["pyaudiowpatch", "win32timezone", "winotify"],
+    hiddenimports=collect_submodules("pystray") + collect_submodules("numpy._core") + ["pyaudiowpatch", "win32timezone", "winotify"],
     excludes=["matplotlib", "IPython", "pytest", "torch"],
 )
 pyz = PYZ(a.pure)  # noqa: F821
