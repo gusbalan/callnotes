@@ -11,15 +11,22 @@ import numpy as np
 
 def run(out: str | None) -> int:
     lines, failed = [], False
+    progress = Path(out).with_suffix(".progress.txt") if out else None
 
     def check(name, fn):
         nonlocal failed
+        if progress:   # registra antes de executar: se travar, sabemos onde
+            with open(progress, "a", encoding="utf-8") as f:
+                f.write(f"iniciando: {name}\n")
         try:
             info = fn()
             lines.append(f"OK    {name}" + (f" — {info}" if info else ""))
         except Exception as e:  # noqa: BLE001
             failed = True
             lines.append(f"FALHA {name}: {e!r}\n{traceback.format_exc()}")
+        if progress:
+            with open(progress, "a", encoding="utf-8") as f:
+                f.write(lines[-1].splitlines()[0] + "\n")
 
     from .config import __version__
     check("versão", lambda: __version__)

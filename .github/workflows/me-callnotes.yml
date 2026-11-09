@@ -159,16 +159,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Build do agente
+      - name: Dependências do agente
         shell: pwsh
+        timeout-minutes: 10
         working-directory: ${{ env.APP_DIR }}/agent
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller==6.11.1
-          python -m PyInstaller packaging\agent.spec --noconfirm --clean --distpath dist --workpath build
-          $st = Start-Process "dist\CallNotesAgent\CallNotesAgent.exe" -ArgumentList "selftest", "selftest.txt" -Wait -PassThru
+      - name: Empacotar (PyInstaller)
+        shell: pwsh
+        timeout-minutes: 10
+        working-directory: ${{ env.APP_DIR }}/agent
+        run: python -m PyInstaller packaging\agent.spec --noconfirm --clean --distpath dist --workpath build
+      - name: Autoteste do executável
+        shell: pwsh
+        timeout-minutes: 6
+        working-directory: ${{ env.APP_DIR }}/agent
+        run: |
+          $p = Start-Process "dist\CallNotesAgent\CallNotesAgent.exe" -ArgumentList "selftest", "selftest.txt" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); Get-Content selftest.progress.txt -ErrorAction SilentlyContinue; throw "Autoteste travou" }
+          Get-Content selftest.progress.txt -ErrorAction SilentlyContinue
           Get-Content selftest.txt
-          if ($st.ExitCode -ne 0) { throw "Autoteste do agente falhou" }
+          if ($p.ExitCode -ne 0) { throw "Autoteste do agente falhou" }
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        timeout-minutes: 10
+        working-directory: ${{ env.APP_DIR }}/agent
+        run: |
           choco install innosetup -y --no-progress | Out-Null
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 packaging\installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
@@ -197,6 +214,7 @@ jobs:
         run: |
           mkdir -p agent-report
           cp ${{ env.APP_DIR }}/agent/selftest.txt agent-report/ 2>/dev/null || echo "sem autoteste" > agent-report/selftest.txt
+          cp ${{ env.APP_DIR }}/agent/selftest.progress.txt agent-report/ 2>/dev/null || true
           ls ${{ env.APP_DIR }}/agent/packaging/Output > agent-report/output.txt 2>/dev/null || true
           echo "run ${{ github.run_id }} sha ${{ github.sha }}" > agent-report/run.txt
           bash ${{ env.APP_DIR }}/ci/publish_report.sh agent-report agent
