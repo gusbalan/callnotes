@@ -1,0 +1,202 @@
+# ManageEngine CallNotes — testes, deploy no Catalyst e instalador do agente.
+#
+# Actions > "ManageEngine CallNotes" > Run workflow.
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#   CATALYST_TOKEN    token da CLI (catalyst token:generate)             — obrigatório para deploy
+#   QUICKML_LLM_URL   URL do endpoint de LLM do QuickML (LLM Serving)    — obrigatório para a análise
+#   QUICKML_LLM_KEY   chave do endpoint, se o console mostrar uma        — opcional
+# O relatório de cada execução (logs do deploy, health checks, autoteste do agente)
+# vai para o branch `me-ci-report`, sem nenhum segredo.
+name: ManageEngine CallNotes
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Publicar no Catalyst (API, worker e app web)"
+        type: boolean
+        default: true
+      build_agent:
+        description: "Gerar o instalador do agente do Windows"
+        type: boolean
+        default: true
+      publish_agent:
+        description: "Publicar o instalador do agente como Release"
+        type: boolean
+        default: true
+      llm_body_style:
+        description: "Formato do corpo do LLM (chat | prompt | predict)"
+        type: string
+        default: "chat"
+
+permissions:
+  contents: write
+
+env:
+  APP_DIR: manageengine-callnotes
+  CATALYST_ORG: "60095414362"
+  PROJECT_DOMAIN: "https://project-rainfall-60095414362.development.catalystserverless.in"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Testes
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          (cd functions/callnotes_api && npm install --no-audit --no-fund)
+          node --test tests/api.test.js
+          pip install -q pytest numpy requests flask zcatalyst-sdk==1.5.0 psutil
+          python -m pytest -q tests
+
+  deploy:
+    needs: test
+    if: ${{ inputs.deploy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Preparar
+        id: prep
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          CATALYST_TOKEN: ${{ secrets.CATALYST_TOKEN }}
+          QUICKML_LLM_URL: ${{ secrets.QUICKML_LLM_URL }}
+          QUICKML_LLM_KEY: ${{ secrets.QUICKML_LLM_KEY }}
+          LLM_BODY_STYLE: ${{ inputs.llm_body_style }}
+        run: |
+          if [ -z "$CATALYST_TOKEN" ]; then echo "::error::Segredo CATALYST_TOKEN não configurado"; exit 1; fi
+          [ -z "$QUICKML_LLM_URL" ] && echo "::warning::QUICKML_LLM_URL não configurada: a transcrição funciona, a análise da IA não"
+          WORKER_SECRET=$(openssl rand -hex 24); echo "::add-mask::$WORKER_SECRET"
+          echo "WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
+          npm install -g zcatalyst-cli@1.29.1 --silent
+          python - <<'EOF'
+          import json, os
+          p = "appsail/callnotes-worker/app-config.json"
+          d = json.load(open(p))
+          env = d["env_variables"]
+          env["QUICKML_LLM_URL"] = os.environ.get("QUICKML_LLM_URL", "")
+          env["QUICKML_LLM_KEY"] = os.environ.get("QUICKML_LLM_KEY", "")
+          env["LLM_BODY_STYLE"] = os.environ.get("LLM_BODY_STYLE") or "chat"
+          env["WORKER_SECRET"] = os.environ["WORKER_SECRET"]
+          json.dump(d, open(p, "w"), indent=2)
+          EOF
+          pip install -q -r appsail/callnotes-worker/requirements.txt -t appsail/callnotes-worker/deps \
+            --only-binary=:all: --platform manylinux2014_x86_64 --python-version 3.11 --implementation cp
+          du -sh appsail/callnotes-worker/deps
+          (cd functions/callnotes_api && npm install --omit=dev --no-audit --no-fund)
+
+      - name: Deploy do worker (AppSail)
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          CATALYST_TOKEN: ${{ secrets.CATALYST_TOKEN }}
+        run: |
+          mkdir -p ../report
+          set -o pipefail
+          catalyst deploy --only appsail --dc in --org "$CATALYST_ORG" --token "$CATALYST_TOKEN" 2>&1 | tee ../report/deploy-appsail.log
+          URL=$(grep -oE 'https://callnotes-worker[^ ]*catalystappsail[^ ]*' ../report/deploy-appsail.log | head -1 | sed 's#/*$##')
+          [ -z "$URL" ] && URL="https://callnotes-worker-60095414362.development.catalystappsail.in"
+          echo "WORKER_URL=$URL" >> "$GITHUB_ENV"
+          echo "Worker: $URL" | tee -a ../report/deploy-appsail.log
+
+      - name: Deploy da API e do app web
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          CATALYST_TOKEN: ${{ secrets.CATALYST_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          p = "functions/callnotes_api/catalyst-config.json"
+          d = json.load(open(p))
+          d["deployment"]["env_variables"]["WORKER_URL"] = os.environ["WORKER_URL"]
+          d["deployment"]["env_variables"]["WORKER_SECRET"] = os.environ["WORKER_SECRET"]
+          json.dump(d, open(p, "w"), indent=2)
+          EOF
+          set -o pipefail
+          catalyst deploy --only functions,client --dc in --org "$CATALYST_ORG" --token "$CATALYST_TOKEN" 2>&1 | tee ../report/deploy-api-web.log
+
+      - name: Verificar (health checks)
+        if: ${{ always() }}
+        run: |
+          mkdir -p report
+          for i in $(seq 1 30); do
+            curl -s -m 20 "$PROJECT_DOMAIN/server/callnotes_api/health" > report/api-health.json && grep -q '"ok":true' report/api-health.json && break
+            sleep 10
+          done
+          for i in $(seq 1 36); do
+            curl -s -m 20 "${WORKER_URL:-none}/health" > report/worker-health.json && grep -q '"ok":true' report/worker-health.json && break
+            sleep 10
+          done
+          curl -s -o /dev/null -w "%{http_code}\n" -m 20 "$PROJECT_DOMAIN/app/index.html" > report/web-status.txt || true
+          cat report/api-health.json report/worker-health.json report/web-status.txt || true
+
+      - name: Publicar relatório (branch me-ci-report)
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p report
+          for f in report/*.log; do [ -f "$f" ] && sed -i -E 's/(token[=: ]+)[A-Za-z0-9._-]{12,}/\1***/Ig' "$f"; done
+          echo "run ${{ github.run_id }} sha ${{ github.sha }} $(date -u +%FT%TZ)" > report/run.txt
+          bash ${{ env.APP_DIR }}/ci/publish_report.sh report deploy
+
+  agent:
+    needs: test
+    if: ${{ inputs.build_agent }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build do agente
+        shell: pwsh
+        working-directory: ${{ env.APP_DIR }}/agent
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller==6.11.1
+          python -m PyInstaller packaging\agent.spec --noconfirm --clean --distpath dist --workpath build
+          $st = Start-Process "dist\CallNotesAgent\CallNotesAgent.exe" -ArgumentList "selftest", "selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($st.ExitCode -ne 0) { throw "Autoteste do agente falhou" }
+          choco install innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 packaging\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
+          Get-ChildItem packaging\Output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ManageEngine-CallNotes-Agent-Setup
+          path: ${{ env.APP_DIR }}/agent/packaging/Output/*.exe
+          compression-level: 0
+      - name: Publicar Release do agente
+        if: ${{ inputs.publish_agent }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem "${{ env.APP_DIR }}\agent\packaging\Output\*.exe" | Select-Object -First 1
+          gh release delete me-callnotes-agent-v0.1.0 --yes --cleanup-tag 2>$null
+          gh release create me-callnotes-agent-v0.1.0 $exe.FullName --target "${{ github.sha }}" `
+            --title "ManageEngine CallNotes — agente do Windows 0.1.0" `
+            --notes "Instalador do agente do ManageEngine CallNotes 0.1. Depois de instalar, gere a chave em 'Conectar agente do Windows' no app web."
+      - name: Publicar autoteste (branch me-ci-report)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p agent-report
+          cp ${{ env.APP_DIR }}/agent/selftest.txt agent-report/ 2>/dev/null || echo "sem autoteste" > agent-report/selftest.txt
+          ls ${{ env.APP_DIR }}/agent/packaging/Output > agent-report/output.txt 2>/dev/null || true
+          echo "run ${{ github.run_id }} sha ${{ github.sha }}" > agent-report/run.txt
+          bash ${{ env.APP_DIR }}/ci/publish_report.sh agent-report agent

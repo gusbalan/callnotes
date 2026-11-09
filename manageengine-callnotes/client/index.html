@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ManageEngine CallNotes</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Conversas">
+      <div class="brand">
+        <img src="assets/me-logo-light.png" alt="ManageEngine" class="brand-logo">
+        <div class="brand-app"><span>CallNotes</span><small id="appVersion">v0.1</small></div>
+      </div>
+
+      <button class="btn btn-record" id="recordBtn" type="button">
+        <span class="rec-dot" aria-hidden="true"></span><span id="recordLabel">Gravar no navegador</span>
+      </button>
+
+      <label class="search">
+        <span class="sr-only">Buscar conversas</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="search" type="search" placeholder="Buscar por título, plataforma ou data" autocomplete="off">
+      </label>
+
+      <nav class="conv-list" id="convList" aria-live="polite"></nav>
+
+      <footer class="sidebar-foot">
+        <div class="user" id="userBox"></div>
+        <button class="link-btn" id="agentBtn" type="button">Conectar agente do Windows</button>
+        <button class="link-btn" id="logoutBtn" type="button">Sair</button>
+      </footer>
+    </aside>
+
+    <main class="content" id="content">
+      <button class="menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false">Conversas</button>
+
+      <section class="empty" id="emptyState" hidden>
+        <img src="assets/me-logo-dark.png" alt="" class="empty-logo">
+        <h1>Suas calls, transcritas e organizadas</h1>
+        <p>Entre numa reunião no Teams, Zoom, Google Meet, Zoho Meeting ou qualquer outra ferramenta.
+           O agente do Windows avisa quando a call começa; ao encerrar, a transcrição, os tópicos de
+           relevância e as partes envolvidas aparecem aqui.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="emptyAgentBtn" type="button">Conectar o agente do Windows</button>
+          <button class="btn btn-ghost" id="emptyRecordBtn" type="button">Gravar pelo navegador</button>
+        </div>
+      </section>
+
+      <section class="detail" id="detail" hidden>
+        <header class="detail-head">
+          <div class="title-row">
+            <h1 id="convTitle" class="conv-title" tabindex="0" title="Clique para renomear"></h1>
+            <span class="status" id="convStatus"></span>
+          </div>
+          <dl class="meta" id="convMeta"></dl>
+          <div class="progress" id="progress" hidden>
+            <span class="progress-bar"><span></span></span><span id="progressText"></span>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-small btn-ghost" id="reprocessBtn" type="button">Reprocessar</button>
+            <button class="btn btn-small btn-danger-ghost" id="deleteBtn" type="button">Excluir</button>
+          </div>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Conteúdo da conversa">
+          <button role="tab" id="tab-relevancia" aria-controls="panel-relevancia" aria-selected="true">Tópicos de relevância</button>
+          <button role="tab" id="tab-transcricao" aria-controls="panel-transcricao" aria-selected="false">Transcrição full</button>
+          <button role="tab" id="tab-partes" aria-controls="panel-partes" aria-selected="false">Partes envolvidas</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-relevancia" aria-labelledby="tab-relevancia"></div>
+        <div class="panel" role="tabpanel" id="panel-transcricao" aria-labelledby="tab-transcricao" hidden></div>
+        <div class="panel" role="tabpanel" id="panel-partes" aria-labelledby="tab-partes" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="agentModal" aria-labelledby="agentTitle">
+    <form method="dialog" class="modal-body">
+      <h2 id="agentTitle">Conectar o agente do Windows</h2>
+      <p>O agente fica ao lado do relógio, percebe quando uma reunião começa em qualquer ferramenta e envia o
+         áudio para o CallNotes. Toda a transcrição e a análise acontecem no Catalyst, não no seu computador.</p>
+      <ol class="steps">
+        <li>Instale o agente: <a id="agentDownload" href="#" target="_blank" rel="noopener">baixar o instalador</a>.</li>
+        <li>Gere uma chave abaixo e cole no agente quando ele pedir. A chave aparece uma única vez.</li>
+      </ol>
+      <div class="key-new">
+        <input id="keyLabel" type="text" maxlength="60" placeholder="Nome deste computador (opcional)">
+        <button class="btn btn-primary" id="createKeyBtn" type="button">Gerar chave</button>
+      </div>
+      <div class="key-reveal" id="keyReveal" hidden>
+        <code id="keyValue"></code>
+        <button class="btn btn-small btn-ghost" id="copyKeyBtn" type="button">Copiar</button>
+      </div>
+      <h3>Agentes conectados</h3>
+      <ul class="key-list" id="keyList"></ul>
+      <div class="modal-actions"><button class="btn btn-ghost" value="close">Fechar</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="recordModal" aria-labelledby="recordTitle">
+    <form method="dialog" class="modal-body">
+      <h2 id="recordTitle">Gravar pelo navegador</h2>
+      <p>Use quando o agente não estiver instalado. O navegador vai pedir para compartilhar uma tela ou aba:
+         escolha a janela da reunião e marque <strong>Compartilhar áudio</strong>. O seu microfone é gravado
+         separadamente.</p>
+      <label class="field">Título (opcional)
+        <input id="recTitle" type="text" maxlength="200" placeholder="Ex.: POC PAM360 com a Acme">
+      </label>
+      <p class="hint">Avise os participantes de que a call será transcrita.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" value="cancel">Cancelar</button>
+        <button class="btn btn-primary" id="startRecBtn" value="start">Começar a gravar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="recorder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

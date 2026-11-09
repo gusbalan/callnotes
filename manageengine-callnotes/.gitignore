@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+appsail/callnotes-worker/deps/
+agent/build/
+agent/dist/
+agent/packaging/Output/

@@ -1,0 +1,14 @@
+{
+  "projects": [
+    {
+      "idx": 1,
+      "id": "102083000000013028",
+      "name": "Project-Rainfall",
+      "domain": { "id": "50047535084", "name": "project-rainfall-60095414362.development" },
+      "timezone": "America/Sao_Paulo",
+      "env": [ { "idx": 1, "id": "60095414362", "name": "Development", "type": 3 } ]
+    }
+  ],
+  "defaults": { "project": 1, "env": 1 },
+  "actives": { "project": 1, "env": 1 }
+}

@@ -1,0 +1,16 @@
+{
+  "deployment": {
+    "name": "callnotes_api",
+    "stack": "node20",
+    "type": "advancedio",
+    "env_variables": {
+      "DATA_BUCKET": "callnotes-data",
+      "LOG_BUCKET": "logs",
+      "WORKER_URL": "__WORKER_URL__",
+      "WORKER_SECRET": "__WORKER_SECRET__"
+    }
+  },
+  "execution": {
+    "main": "index.js"
+  }
+}

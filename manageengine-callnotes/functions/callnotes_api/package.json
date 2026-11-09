@@ -1,0 +1,12 @@
+{
+  "name": "callnotes_api",
+  "version": "0.1.0",
+  "description": "ManageEngine CallNotes — API (Catalyst Advanced I/O)",
+  "main": "index.js",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "zcatalyst-sdk-node": "^3.4.0"
+  }
+}

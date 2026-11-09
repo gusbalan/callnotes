@@ -1,0 +1,18 @@
+{
+  "build_path": "./",
+  "command": "sh -c 'PYTHONPATH=./deps:. python3 -m waitress --host=0.0.0.0 --port=${X_ZOHO_CATALYST_LISTEN_PORT:-9000} --threads=4 app:app'",
+  "stack": "python_3_11",
+  "memory": 2048,
+  "env_variables": {
+    "DATA_BUCKET": "callnotes-data",
+    "LOG_BUCKET": "logs",
+    "WHISPER_MODEL": "small-q5_1",
+    "WHISPER_LANGUAGE": "pt",
+    "MODELS_DIR": "/tmp/callnotes-models",
+    "CATALYST_ORG_ID": "60095414362",
+    "QUICKML_LLM_URL": "__QUICKML_LLM_URL__",
+    "QUICKML_LLM_KEY": "__QUICKML_LLM_KEY__",
+    "LLM_BODY_STYLE": "chat",
+    "WORKER_SECRET": "__WORKER_SECRET__"
+  }
+}

@@ -1,0 +1,142 @@
+"""Cliente do LLM do Catalyst QuickML (LLM Serving, ex.: GLM-4.7-Flash).
+
+Configuração (variáveis de ambiente do AppSail):
+  QUICKML_LLM_URL   URL do endpoint mostrada em QuickML > LLM Serving > endpoint > API
+  QUICKML_LLM_KEY   chave do endpoint (quando o console pedir X-QUICKML-ENDPOINT-KEY)
+  CATALYST_ORG_ID   ID da organização (cabeçalho CATALYST-ORG)
+  LLM_BODY_STYLE    "chat" (messages, padrão) | "prompt" ({"prompt": ...}) | "predict" ({"data": {...}})
+
+A autenticação usa o token de administrador do projeto que o SDK recebe.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import time
+
+from zcatalyst_sdk._http_client import AuthorizedHttpClient
+from zcatalyst_sdk._constants import CredentialUser
+
+log = logging.getLogger(__name__)
+
+LLM_URL = os.environ.get("QUICKML_LLM_URL", "").strip()
+LLM_KEY = os.environ.get("QUICKML_LLM_KEY", "").strip()
+ORG_ID = os.environ.get("CATALYST_ORG_ID", "").strip()
+BODY_STYLE = os.environ.get("LLM_BODY_STYLE", "chat").strip().lower()
+MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+def _strip_reasoning(text: str) -> str:
+    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+
+
+def _extract_text(data) -> str:
+    """Aceita os formatos de resposta documentados (OpenAI-like e QuickML)."""
+    if isinstance(data, str):
+        return data
+    if not isinstance(data, dict):
+        return json.dumps(data, ensure_ascii=False)
+    for container in (data, data.get("data") if isinstance(data.get("data"), dict) else None):
+        if not container:
+            continue
+        choices = container.get("choices")
+        if choices:
+            msg = choices[0].get("message") or {}
+            return msg.get("content") or choices[0].get("text") or ""
+        result = container.get("result")
+        if isinstance(result, list) and result:
+            item = result[0]
+            return item.get("content") if isinstance(item, dict) else str(item)
+        if isinstance(result, str):
+            return result
+        for k in ("response", "output", "content", "answer", "generated_text"):
+            if isinstance(container.get(k), str):
+                return container[k]
+    raise LLMError(f"Formato de resposta do LLM não reconhecido: {json.dumps(data)[:500]}")
+
+
+class LLMClient:
+    def __init__(self, app, joblog=None):
+        if not LLM_URL:
+            raise LLMError("QUICKML_LLM_URL não configurada no AppSail (endpoint do LLM do QuickML).")
+        self.http = AuthorizedHttpClient(app)
+        self.joblog = joblog
+        self.calls: list[dict] = []
+
+    def _body(self, system: str, user: str, max_tokens: int, temperature: float) -> dict:
+        if BODY_STYLE == "prompt":
+            return {"prompt": f"{system}\n\n{user}", "max_tokens": max_tokens, "temperature": temperature}
+        if BODY_STYLE == "predict":
+            return {"data": {"prompt": f"{system}\n\n{user}"}}
+        return {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                "max_tokens": max_tokens, "temperature": temperature}
+
+    def chat(self, system: str, user: str, *, max_tokens: int = MAX_TOKENS, temperature: float = 0.2,
+             retries: int = 2) -> str:
+        headers = {"Content-Type": "application/json"}
+        if LLM_KEY:
+            headers["X-QUICKML-ENDPOINT-KEY"] = LLM_KEY
+        if ORG_ID:
+            headers["CATALYST-ORG"] = ORG_ID
+        body = self._body(system, user, max_tokens, temperature)
+        last: Exception | None = None
+        for attempt in range(retries + 1):
+            t0 = time.monotonic()
+            try:
+                resp = self.http.request("POST", url=LLM_URL, user=CredentialUser.ADMIN,
+                                         catalyst_service=None, external=True, json=body,
+                                         headers=dict(headers), timeout=300)
+                text = _strip_reasoning(_extract_text(resp.response_json))
+                self.calls.append({"seconds": round(time.monotonic() - t0, 1), "prompt_chars": len(user),
+                                   "output_chars": len(text)})
+                return text
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if self.joblog:
+                    self.joblog.warn(f"Chamada ao LLM falhou (tentativa {attempt + 1})",
+                                     {"error": str(e)[:1500], "style": BODY_STYLE})
+                time.sleep(3 * (attempt + 1))
+        raise LLMError(f"LLM indisponível após {retries + 1} tentativas: {last}")
+
+    def chat_json(self, system: str, user: str, **kw) -> dict | list:
+        text = self.chat(system, user, **kw)
+        try:
+            return parse_json(text)
+        except ValueError:
+            fix = self.chat("Corrija para JSON válido. Responda só com o JSON, sem comentários.",
+                            text[:12000], temperature=0.0)
+            return parse_json(fix)
+
+
+def parse_json(text: str):
+    """Extrai o primeiro objeto/array JSON da resposta (tolera ```json e texto ao redor)."""
+    t = re.sub(r"```(?:json)?", "", text or "").strip()
+    for opener, closer in (("{", "}"), ("[", "]")):
+        start = t.find(opener)
+        if start == -1:
+            continue
+        depth, in_str, esc = 0, False, False
+        for i in range(start, len(t)):
+            ch = t[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+            elif ch == '"':
+                in_str = True
+            elif ch == opener:
+                depth += 1
+            elif ch == closer:
+                depth -= 1
+                if depth == 0:
+                    return json.loads(t[start:i + 1])
+    raise ValueError("Nenhum JSON encontrado na resposta do LLM")

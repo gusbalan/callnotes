@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "targets": ["callnotes_api"],
+    "ignore": [],
+    "source": "functions"
+  },
+  "client": {
+    "source": "client"
+  },
+  "appsail": [
+    {
+      "name": "callnotes-worker",
+      "source": "appsail/callnotes-worker"
+    }
+  ]
+}
