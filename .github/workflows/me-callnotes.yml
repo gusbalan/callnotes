@@ -170,7 +170,11 @@ jobs:
         shell: pwsh
         timeout-minutes: 10
         working-directory: ${{ env.APP_DIR }}/agent
-        run: python -m PyInstaller packaging\agent.spec --noconfirm --clean --distpath dist --workpath build
+        run: |
+          python -c "from me_agent.agent import main; main(['selftest', 'selftest-py.txt'])"; $code = $LASTEXITCODE
+          Get-Content selftest-py.txt -ErrorAction SilentlyContinue
+          if ($code -ne 0) { throw "Autoteste pelo Python falhou" }
+          python -m PyInstaller packaging\agent.spec --noconfirm --clean --distpath dist --workpath build
       - name: Autoteste do executável
         shell: pwsh
         timeout-minutes: 6
@@ -178,6 +182,7 @@ jobs:
         run: |
           $p = Start-Process "dist\CallNotesAgent\CallNotesAgent.exe" -ArgumentList "selftest", "selftest.txt" -PassThru
           if (-not $p.WaitForExit(240000)) { $p.Kill(); Get-Content selftest.progress.txt -ErrorAction SilentlyContinue; throw "Autoteste travou" }
+          Get-Content startup-error.txt -ErrorAction SilentlyContinue
           Get-Content selftest.progress.txt -ErrorAction SilentlyContinue
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Autoteste do agente falhou" }
@@ -214,7 +219,8 @@ jobs:
         run: |
           mkdir -p agent-report
           cp ${{ env.APP_DIR }}/agent/selftest.txt agent-report/ 2>/dev/null || echo "sem autoteste" > agent-report/selftest.txt
-          cp ${{ env.APP_DIR }}/agent/selftest.progress.txt agent-report/ 2>/dev/null || true
+          cp ${{ env.APP_DIR }}/agent/selftest.progress.txt ${{ env.APP_DIR }}/agent/selftest-py.txt ${{ env.APP_DIR }}/agent/startup-error.txt agent-report/ 2>/dev/null || true
+          cp "$LOCALAPPDATA/ManageEngine CallNotes/agent.log" "$LOCALAPPDATA/ManageEngine CallNotes/startup-error.txt" agent-report/ 2>/dev/null || true
           ls ${{ env.APP_DIR }}/agent/packaging/Output > agent-report/output.txt 2>/dev/null || true
           echo "run ${{ github.run_id }} sha ${{ github.sha }}" > agent-report/run.txt
           bash ${{ env.APP_DIR }}/ci/publish_report.sh agent-report agent
