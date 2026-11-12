@@ -125,7 +125,7 @@ class LLMClient:
             return parse_json(text)
         except ValueError:
             fix = self.chat("Corrija para JSON válido. Responda só com o JSON, sem comentários.",
-                            text[:12000], temperature=0.0)
+                            text[:12000], temperature=0.0, retries=kw.get("retries", 2))
             return parse_json(fix)
 
 

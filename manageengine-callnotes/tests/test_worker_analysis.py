@@ -81,17 +81,34 @@ def test_analyze_builds_relevance_parties_and_speakers():
     assert out["partes"][2]["e_usuario"] is True
     assert out["falantes"] == {"1": "Marina", "5": "Ricardo"}               # só índices válidos do canal system
     assert out["assuntos_descartados"] == ["Jogo de futebol"]
-    assert stages == ["Analisando a conversa", "Identificando quem falou"]
+    assert stages == ["Analisando a conversa", "Identificando as partes envolvidas", "Identificando quem falou"]
 
 
 def test_long_transcripts_are_split():
     llm = FakeLLM()
     long = [{"start": i * 10, "end": i * 10 + 9, "channel": "system", "text": "fala sobre licenciamento " * 60}
-            for i in range(1400)]
+            for i in range(60)]
     out = an.analyze(llm, long, {}, "Gustavo")
     json_calls = [c for c in llm.calls if c[0] == "json"]
-    assert len(json_calls) >= 3 and "Consolide" in json_calls[-1][1]
+    assert len(json_calls) >= 3 and "Com base nos tópicos" in json_calls[-1][1]
     assert out["estatisticas"]["partes_llm"] == len(json_calls) - 1
+    # cada trecho cabe no limite de tempo do LLM Serving
+    assert all(len(c[1]) < 12000 for c in json_calls[:-1])
+
+
+def test_trecho_que_falha_e_dividido_ao_meio():
+    class Flaky(FakeLLM):
+        def chat_json(self, system, user, **kw):
+            if "Extraia" in user and len(user) > 3000:
+                self.calls.append(("fail", user))
+                raise RuntimeError("500 INTERNAL_SERVER_ERROR")
+            return super().chat_json(system, user, **kw)
+    llm = Flaky()
+    segs = [{"start": i * 10, "end": i * 10 + 9, "channel": "system", "text": "fala sobre licenciamento " * 20}
+            for i in range(12)]
+    out = an.analyze(llm, segs, {}, "Gustavo")
+    assert any(c[0] == "fail" for c in llm.calls)
+    assert out["topicos"] and out["estatisticas"]["partes_llm"] >= 2
 
 
 def test_llm_response_parsing():

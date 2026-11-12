@@ -11,6 +11,7 @@ Gera, a partir da transcrição completa:
 """
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from datetime import datetime, timezone
@@ -44,8 +45,10 @@ FILLER = re.compile(
     r"(um )?minuto|s[oó] um (minuto|segundo)|pode falar)[\s.!?,]*$", re.I)
 
 CHARS_PER_TOKEN = 3.6
-SINGLE_PASS_TOKENS = 45000       # transcrições maiores vão em partes (map-reduce)
-PART_TOKENS = 30000
+# O LLM Serving do QuickML encerra a chamada em ~60 s (HTTP 500). Por isso a análise vai em
+# trechos pequenos, com saída curta, e um trecho que falhar é dividido ao meio e tentado de novo.
+PART_TOKENS = int(os.environ.get("LLM_PART_TOKENS", "1800"))
+MIN_PART_TOKENS = 400
 
 
 def fmt_ts(seconds: float) -> str:
@@ -108,7 +111,7 @@ Na transcrição, "{user_label}" é quem gravou a call (usuário do CallNotes, n
 e "Participantes" são as demais pessoas — pode ser mais de uma; use os nomes citados na conversa.
 
 Regras:
-- Responda SOMENTE com JSON válido, sem texto antes ou depois.
+- Responda SOMENTE com JSON válido, sem texto antes ou depois. Responda direto, sem explicar o raciocínio.
 - Não invente nada. Campo que ninguém disse = null. Prazos exatamente como ditos ("sexta-feira", "dia 28").
 - Filtre como um bom assistente de reuniões: conversa paralela (futebol, clima, trânsito, férias, família,
   piadas, comida, cumprimentos, problemas de áudio/tela) NÃO entra nos tópicos; só liste o assunto em
@@ -144,6 +147,60 @@ TYPE_GUIDE = """Tipos de ponto:
 - risco: objeção, risco, bloqueio ou preocupação.
 - pergunta: dúvida que ficou sem resposta.
 - informacao: contexto relevante que não se encaixa nos anteriores."""
+
+
+TOPICS_SCHEMA_TEXT = """{
+  "topicos": [
+    {"titulo": "assunto", "inicio": "hh:mm:ss", "resumo": "1 frase",
+     "pontos": [{"tipo": "acao|dor|insight|proximo_passo|decisao|risco|pergunta|informacao",
+                 "descricao": "...", "responsavel": "nome ou null", "prazo": "como dito ou null",
+                 "momento": "hh:mm:ss"}]}
+  ],
+  "assuntos_descartados": ["conversa paralela ignorada"]
+}"""
+
+HEAD_SCHEMA_TEXT = """{
+  "titulo": "até 8 palavras; inclua cliente/parceiro se conhecido",
+  "visao_geral": "3 a 5 frases: objetivo, principais pontos, resultado",
+  "partes": [
+    {"nome": "nome da pessoa", "empresa": "ou null", "papel": "cargo/função ou null",
+     "lado": "ManageEngine|Parceiro|Cliente|Outro", "interesses": ["até 3 itens"],
+     "contribuicoes": ["até 3 compromissos ou falas principais"], "evidencia": "como foi identificada"}
+  ]
+}"""
+
+
+def topics_prompt(transcript: str, meta: dict, part: tuple[int, int] | None = None) -> str:
+    where = f" (trecho {part[0]} de {part[1]} da call)" if part and part[1] > 1 else ""
+    return f"""Extraia os tópicos de negócio da transcrição{where}. No máximo 4 tópicos e 10 pontos no total.
+Responda com este JSON:
+{TOPICS_SCHEMA_TEXT}
+
+{TYPE_GUIDE}
+
+<transcricao>
+{transcript}
+</transcricao>"""
+
+
+def head_prompt(topics: list[dict], intro: str, meta: dict) -> str:
+    import json
+    compact = [{"titulo": t["titulo"], "resumo": t["resumo"],
+                "pontos": [f"{p['tipo']}: {p['descricao']}" + (f" ({p['responsavel']})" if p.get("responsavel") else "")
+                           for p in t["pontos"][:6]]} for t in topics]
+    return f"""Com base nos tópicos já extraídos de uma call e no início da conversa (onde as pessoas se
+apresentam), responda com este JSON:
+{HEAD_SCHEMA_TEXT}
+
+Em "partes", liste as pessoas citadas pelo nome ou que se apresentaram, inclusive quem gravou se o nome aparecer.
+Dados da call: plataforma {meta.get('platform') or 'não informada'}.
+
+Tópicos:
+{json.dumps(compact, ensure_ascii=False)}
+
+<inicio_da_conversa>
+{intro}
+</inicio_da_conversa>"""
 
 
 def analysis_prompt(transcript: str, meta: dict, part: tuple[int, int] | None = None) -> str:
@@ -290,6 +347,19 @@ def dedupe(items: list[str]) -> list[str]:
 
 
 # --------------------------------------------------------------- orquestração
+def _topics_resilient(llm, sys: str, part: str, meta: dict, where: tuple[int, int]) -> list[dict]:
+    """Extrai tópicos de um trecho; se o LLM falhar (tempo esgotado), divide o trecho ao meio."""
+    try:
+        return [llm.chat_json(sys, topics_prompt(part, meta, where), retries=1)]
+    except Exception:
+        part_lines = part.splitlines()
+        tokens = len(part) / CHARS_PER_TOKEN
+        if tokens < MIN_PART_TOKENS * 2 or len(part_lines) < 2:
+            raise
+        half = len(part_lines) // 2
+        return (_topics_resilient(llm, sys, "\n".join(part_lines[:half]), meta, where)
+                + _topics_resilient(llm, sys, "\n".join(part_lines[half:]), meta, where))
+
 def analyze(llm, segments: list[dict], meta: dict, user_label: str,
             progress: Callable[[str], None] = lambda _m: None) -> dict:
     numbered = transcript_lines(segments, user_label)
@@ -300,23 +370,22 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
     if not lines:
         raise ValueError("A transcrição está vazia (nenhuma fala reconhecida).")
 
-    if total_tokens <= SINGLE_PASS_TOKENS:
-        progress("Analisando a conversa")
-        data = llm.chat_json(sys, analysis_prompt("\n".join(lines), meta))
-        partials = [data]
-        head = data
-    else:
-        parts = split_parts(lines, PART_TOKENS)
-        partials = []
-        for i, part in enumerate(parts, 1):
-            progress(f"Analisando a conversa ({i}/{len(parts)})")
-            partials.append(llm.chat_json(sys, analysis_prompt(part, meta, (i, len(parts)))))
-        progress("Consolidando a análise")
-        head = llm.chat_json(sys, merge_prompt(partials, meta))
+    parts = split_parts(lines, PART_TOKENS)
+    partials: list[dict] = []
+    for i, part in enumerate(parts, 1):
+        progress(f"Analisando a conversa ({i}/{len(parts)})" if len(parts) > 1 else "Analisando a conversa")
+        partials.extend(_topics_resilient(llm, sys, part, meta, (i, len(parts))))
 
     topics = merge_topics([t for p in partials for t in clean_topics(p.get("topicos"))])
-    parties = clean_parties(head.get("partes") or [x for p in partials for x in p.get("partes") or []], user_label)
     discarded = dedupe([d for p in partials for d in p.get("assuntos_descartados") or [] if _clean(d)])
+
+    progress("Identificando as partes envolvidas")
+    intro = "\n".join(split_parts(lines, 900)[0].splitlines()[:60])
+    try:
+        head = llm.chat_json(sys, head_prompt(topics, intro, meta), retries=1)
+    except Exception:  # noqa: BLE001 — sem cabeçalho, segue com título e visão geral derivados
+        head = {}
+    parties = clean_parties(head.get("partes"), user_label)
 
     # quem disse cada fala do canal "Participantes"
     speaker_map: dict[int, str] = {}
@@ -324,8 +393,8 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
     sys_lines = [(i, l) for i, l in numbered if segments[i].get("channel") == "system"]
     if len(others) >= 1 and sys_lines:
         progress("Identificando quem falou")
-        for start in range(0, len(sys_lines), 250):
-            batch = sys_lines[start:start + 250]
+        for start in range(0, len(sys_lines), 80):
+            batch = sys_lines[start:start + 80]
             try:
                 text = llm.chat(sys.replace("Responda SOMENTE com JSON válido, sem texto antes ou depois.",
                                             "Siga exatamente o formato pedido."),
