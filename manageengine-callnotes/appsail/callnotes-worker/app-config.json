@@ -9,11 +9,11 @@
     "WHISPER_MODEL": "small-q5_1",
     "WHISPER_LANGUAGE": "pt",
     "MODELS_DIR": "/tmp/callnotes-models",
-    "CATALYST_ORG_ID": "60095414362",
-    "QUICKML_LLM_URL": "https://console.catalyst.zoho.in/quickml/v1/project/102083000000013028/genai/endpoints/glm-flash-47/generate",
-    "QUICKML_LLM_KEY": "__QUICKML_LLM_KEY__",
+    "LLM_ORG_ID": "60095414362",
+    "LLM_ENDPOINT_URL": "https://console.catalyst.zoho.in/quickml/v1/project/102083000000013028/genai/endpoints/glm-flash-47/generate",
+    "LLM_ENDPOINT_KEY": "__QUICKML_LLM_KEY__",
     "LLM_BODY_STYLE": "prompt",
     "WORKER_SECRET": "__WORKER_SECRET__",
-    "CATALYST_ENV": "Development"
+    "LLM_ENVIRONMENT": "Development"
   }
 }

@@ -91,8 +91,8 @@ jobs:
           d = json.load(open(p))
           env = d["env_variables"]
           if os.environ.get("QUICKML_LLM_URL"):
-              env["QUICKML_LLM_URL"] = os.environ["QUICKML_LLM_URL"]
-          env["QUICKML_LLM_KEY"] = os.environ.get("QUICKML_LLM_KEY", "")
+              env["LLM_ENDPOINT_URL"] = os.environ["QUICKML_LLM_URL"]
+          env["LLM_ENDPOINT_KEY"] = os.environ.get("QUICKML_LLM_KEY", "")
           env["LLM_BODY_STYLE"] = os.environ.get("LLM_BODY_STYLE") or "prompt"
           env["WORKER_SECRET"] = os.environ["WORKER_SECRET"]
           json.dump(d, open(p, "w"), indent=2)

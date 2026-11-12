@@ -1,10 +1,10 @@
 """Cliente do LLM do Catalyst QuickML (LLM Serving, ex.: GLM-4.7-Flash).
 
 Configuração (variáveis de ambiente do AppSail):
-  QUICKML_LLM_URL   Endpoint URL (QuickML > Endpoints > endpoint > Overview > Connection Details)
-  QUICKML_LLM_KEY   x-quickml-endpoint-key (mesma tela, "Required Headers")
-  CATALYST_ORG_ID   ID da organização (cabeçalho CATALYST-ORG)
-  CATALYST_ENV      ambiente do projeto (cabeçalho Environment), padrão Development
+  LLM_ENDPOINT_URL   Endpoint URL (QuickML > Endpoints > endpoint > Overview > Connection Details)
+  LLM_ENDPOINT_KEY   x-quickml-endpoint-key (mesma tela, "Required Headers")
+  LLM_ORG_ID   ID da organização (cabeçalho CATALYST-ORG)
+  LLM_ENVIRONMENT      ambiente do projeto (cabeçalho Environment), padrão Development
   LLM_BODY_STYLE    "prompt" ({"prompt": ...}, formato do LLM Serving — padrão) | "chat" (messages)
 
 Contrato do endpoint (console do Catalyst):
@@ -26,10 +26,10 @@ from zcatalyst_sdk._constants import CredentialUser
 
 log = logging.getLogger(__name__)
 
-LLM_URL = os.environ.get("QUICKML_LLM_URL", "").strip()
-LLM_KEY = os.environ.get("QUICKML_LLM_KEY", "").strip()
-ORG_ID = os.environ.get("CATALYST_ORG_ID", "").strip()
-CATALYST_ENV = os.environ.get("CATALYST_ENV", "Development").strip()
+LLM_URL = os.environ.get("LLM_ENDPOINT_URL", "").strip()
+LLM_KEY = os.environ.get("LLM_ENDPOINT_KEY", "").strip()
+ORG_ID = os.environ.get("LLM_ORG_ID", "").strip()
+LLM_ENVIRONMENT = os.environ.get("LLM_ENVIRONMENT", "Development").strip()
 BODY_STYLE = os.environ.get("LLM_BODY_STYLE", "prompt").strip().lower()
 MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
 
@@ -77,7 +77,7 @@ def _extract_text(data) -> str:
 class LLMClient:
     def __init__(self, app, joblog=None):
         if not LLM_URL:
-            raise LLMError("QUICKML_LLM_URL não configurada no AppSail (endpoint do LLM do QuickML).")
+            raise LLMError("LLM_ENDPOINT_URL não configurada no AppSail (endpoint do LLM do QuickML).")
         self.http = AuthorizedHttpClient(app)
         self.joblog = joblog
         self.calls: list[dict] = []
@@ -95,8 +95,8 @@ class LLMClient:
             headers["X-QUICKML-ENDPOINT-KEY"] = LLM_KEY
         if ORG_ID:
             headers["CATALYST-ORG"] = ORG_ID
-        if CATALYST_ENV:
-            headers["Environment"] = CATALYST_ENV
+        if LLM_ENVIRONMENT:
+            headers["Environment"] = LLM_ENVIRONMENT
         body = self._body(system, user, max_tokens, temperature)
         last: Exception | None = None
         for attempt in range(retries + 1):
