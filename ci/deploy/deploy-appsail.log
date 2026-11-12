@@ -1,9 +1,12 @@
 (node:2755) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-⚠ Deploy of AppSail [callnotes-worker] was unsuccessful since HTTP Error: 400, environment_variables must not contain reserved keywords
 
-✖ appsail: deploy skipped
 
-✖ No components deployed!
+ >>>>>>>>>>>>>>> AppSail <<<<<<<<<<<<<
 
-✖ HTTP Error: 400, environment_variables must not contain reserved keywords
+✔ DEPLOYMENT SUCCESSFUL: callnotes-worker
+ℹ APPSAIL URL          : https://callnotes-worker-50047535084.development.catalystappsail.in
+
+✔ Catalyst deploy complete!
+
+Worker: https://callnotes-worker-50047535084.development.catalystappsail.in
