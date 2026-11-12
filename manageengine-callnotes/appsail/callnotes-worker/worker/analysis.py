@@ -47,7 +47,7 @@ FILLER = re.compile(
 CHARS_PER_TOKEN = 3.6
 # O LLM Serving do QuickML encerra a chamada em ~60 s (HTTP 500). Por isso a análise vai em
 # trechos pequenos, com saída curta, e um trecho que falhar é dividido ao meio e tentado de novo.
-PART_TOKENS = int(os.environ.get("LLM_PART_TOKENS", "1800"))
+PART_TOKENS = int(os.environ.get("LLM_PART_TOKENS", "1000"))
 MIN_PART_TOKENS = 400
 
 
