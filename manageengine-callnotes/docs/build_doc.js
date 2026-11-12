@@ -167,6 +167,7 @@ children.push(
   H2('3.6 Publicação e testes'),
   step(s6, 'Workflow de deploy no GitHub Actions (', ['code', '.github/workflows/me-callnotes.yml'], '), porque o ambiente onde eu trabalho não alcança o Catalyst diretamente. Ele roda os testes, publica worker, função e interface com a CLI do Catalyst (token no secret ', ['code', 'CATALYST_TOKEN'], ') e confere a saúde de cada parte.'),
   step(s6, 'Testes automatizados: API (Node, 5 testes) e worker/agente (Python, 14 testes).'),
+  step(s6, 'Rota de diagnóstico (', ['code', '/diag/llm'], ') para medir a latência do LLM com prompts reais, e cron ', ['code', 'callnotes_keepalive'], ' (a cada 15 min) para retomar processamentos perdidos.'),
   step(s6, 'Teste ponta a ponta: fala sintetizada em português simulando uma call, enviada como o agente faria, até a conversa ficar pronta com a análise.'),
 );
 
@@ -182,7 +183,7 @@ children.push(
     ['Formato da API do LLM Serving não documentado', 'Ajustado ao formato mostrado no console: corpo {"prompt"} e resposta em data[0].data.'],
     ['Worker recebia os blocos mas não processava ("Admin credential type is unknown")', 'O gateway do AppSail reescreve os cabeçalhos x-zc-* vindos de fora. A API passou a repassar as credenciais com prefixo próprio (x-cn-fwd-*) e o worker restaura os nomes.'],
     ['LLM Serving encerra chamadas longas em cerca de 60 s (HTTP 500)', 'Medição feita no próprio Catalyst (rota de diagnóstico): o modelo GLM gasta a maior parte do tempo raciocinando. A análise passou a usar a instrução /nothink e trechos de ~600 tokens (cerca de 35 s cada). Trecho que estoura o tempo é dividido ao meio; se ainda falhar, fica de fora e é registrado no log, sem derrubar a análise.'],
-    ['AppSail congela a instância minutos depois da última requisição, mesmo com trabalho em andamento', 'O worker chama a própria URL enquanto tem trabalho na fila, e um cron no Catalyst (a cada minuto) chama /keepalive, que acorda o worker e retoma conversas cujo processamento se perdeu.'],
+    ['AppSail congela a instância minutos depois da última requisição, mesmo com trabalho em andamento', 'O worker chama a própria URL enquanto tem trabalho na fila, e um cron no Catalyst (a cada 15 minutos) chama /keepalive, que acorda o worker e retoma conversas cujo processamento se perdeu.'],
     ['O teste ponta a ponta rodava junto com o deploy e reiniciava o worker no meio', 'O workflow passou a rodar o teste só depois do deploy.'],
   ]),
   gap(),
@@ -202,7 +203,7 @@ children.push(
     ['Cloud Scale > Stratus', 'callnotes-data', 'Áudio temporário, segmentos transcritos e análise de cada conversa.'],
     ['Cloud Scale > Stratus', 'logs-callnotes', 'Logs por usuário e por conversa (seção 5).'],
     ['QuickML > LLM Serving', 'callnotes-endpoint', 'Modelo de texto (GLM-4.7-Flash) usado na análise.'],
-    ['Cloud Scale > Job Scheduling', 'callnotes_keepalive', [['Cron a cada minuto (pool callnotes_keepalive_pool) que chama ', ['code', '/server/callnotes_api/keepalive'], '.']]],
+    ['Cloud Scale > Job Scheduling', 'callnotes_keepalive', [['Cron a cada 15 minutos (pool callnotes_keepalive_pool) que chama ', ['code', '/server/callnotes_api/keepalive'], '.']]],
     ['Cloud Scale > Authentication', 'Hosted', 'Login dos usuários do projeto.'],
   ]),
   gap(),
@@ -290,6 +291,7 @@ children.push(
 // 9. Pontos em aberto
 children.push(
   H1('9. Pontos em aberto e próximos passos'),
+  callout(RED, 'Ação necessária — cota gratuita do Catalyst:', ['durante os testes, a conta esgotou a cota gratuita mensal de atualizações do Data Store (1.000 por mês). Até cadastrar um meio de pagamento no Catalyst (Billing) ou a cota renovar no próximo ciclo, as conversas param na etapa de análise. O excedente custa US$ 0,00008 por atualização. A causa principal (gravar o "último uso" da chave a cada requisição) foi corrigida: uma call agora faz cerca de 7 atualizações. Os demais limites gratuitos mensais que afetam o app são: 1.000 uploads no Stratus (≈ 4 h de call), 900 GB-minuto de AppSail e 500 mil tokens de saída do LLM.']),
   bullet(['b', 'Disco do AppSail: '], 'o padrão é 256 MB; o modelo Whisper ocupa cerca de 190 MB. Para calls longas ou um modelo maior, aumentar o disco em AppSail > callnotes-worker > Configuration.'),
   bullet(['b', 'Velocidade da transcrição: '], 'cada bloco de 30 s leva cerca de 20 a 30 s no AppSail (CPU, 2 GB), praticamente em tempo real. Em calls longas com fala contínua nos dois canais, a transcrição pode ficar alguns minutos atrás da call.'),
   bullet(['b', 'Fila do worker em memória: '], 'se a instância reiniciar, o áudio fica guardado no Stratus e o cron de keepalive retoma o processamento sozinho; o botão Reprocessar também está disponível.'),
