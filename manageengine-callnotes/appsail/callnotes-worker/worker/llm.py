@@ -116,11 +116,17 @@ class LLMClient:
                 return text
             except Exception as e:  # noqa: BLE001
                 last = e
+                elapsed = time.monotonic() - t0
+                if elapsed >= 45:
+                    # o LLM Serving corta em ~60 s: repetir o mesmo pedido não adianta (quem chama divide o trecho)
+                    if self.joblog:
+                        self.joblog.warn(f"LLM excedeu o tempo ({elapsed:.0f} s)", {"error": str(e)[:500]})
+                    raise LLMError(f"LLM excedeu o tempo limite ({elapsed:.0f} s): {e}") from e
                 if self.joblog:
                     self.joblog.warn(f"Chamada ao LLM falhou (tentativa {attempt + 1})",
                                      {"error": str(e)[:1500], "style": BODY_STYLE})
                 if attempt < retries:
-                    time.sleep(3 * (attempt + 1))
+                    time.sleep(5 * (attempt + 1))   # LLM_CALL_FAILED imediato costuma ser limite de taxa
         raise LLMError(f"LLM indisponível após {retries + 1} tentativas: {last}")
 
     def chat_json(self, system: str, user: str, **kw) -> dict | list:

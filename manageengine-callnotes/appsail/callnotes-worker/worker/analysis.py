@@ -47,8 +47,8 @@ FILLER = re.compile(
 CHARS_PER_TOKEN = 3.6
 # O LLM Serving do QuickML encerra a chamada em ~60 s (HTTP 500). Por isso a análise vai em
 # trechos pequenos, com saída curta, e um trecho que falhar é dividido ao meio e tentado de novo.
-PART_TOKENS = int(os.environ.get("LLM_PART_TOKENS", "1000"))
-MIN_PART_TOKENS = 400
+PART_TOKENS = int(os.environ.get("LLM_PART_TOKENS", "600"))
+MIN_PART_TOKENS = 200
 
 
 def fmt_ts(seconds: float) -> str:
@@ -172,7 +172,7 @@ HEAD_SCHEMA_TEXT = """{
 
 def topics_prompt(transcript: str, meta: dict, part: tuple[int, int] | None = None) -> str:
     where = f" (trecho {part[0]} de {part[1]} da call)" if part and part[1] > 1 else ""
-    return f"""Extraia os tópicos de negócio da transcrição{where}. No máximo 4 tópicos e 10 pontos no total.
+    return f"""Extraia os tópicos de negócio da transcrição{where}. No máximo 3 tópicos e 8 pontos no total.
 Responda com este JSON:
 {TOPICS_SCHEMA_TEXT}
 
@@ -350,7 +350,7 @@ def dedupe(items: list[str]) -> list[str]:
 def _topics_resilient(llm, sys: str, part: str, meta: dict, where: tuple[int, int]) -> list[dict]:
     """Extrai tópicos de um trecho; se o LLM falhar (tempo esgotado), divide o trecho ao meio."""
     try:
-        return [llm.chat_json(sys, topics_prompt(part, meta, where), retries=1)]
+        return [llm.chat_json(sys, topics_prompt(part, meta, where), retries=2)]
     except Exception:
         part_lines = part.splitlines()
         tokens = len(part) / CHARS_PER_TOKEN
@@ -380,7 +380,7 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
     discarded = dedupe([d for p in partials for d in p.get("assuntos_descartados") or [] if _clean(d)])
 
     progress("Identificando as partes envolvidas")
-    intro = "\n".join(split_parts(lines, 900)[0].splitlines()[:60])
+    intro = "\n".join(split_parts(lines, 450)[0].splitlines()[:40])
     try:
         head = llm.chat_json(sys, head_prompt(topics, intro, meta), retries=1)
     except Exception:  # noqa: BLE001 — sem cabeçalho, segue com título e visão geral derivados
@@ -393,8 +393,8 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
     sys_lines = [(i, l) for i, l in numbered if segments[i].get("channel") == "system"]
     if len(others) >= 1 and sys_lines:
         progress("Identificando quem falou")
-        for start in range(0, len(sys_lines), 80):
-            batch = sys_lines[start:start + 80]
+        for start in range(0, len(sys_lines), 40):
+            batch = sys_lines[start:start + 40]
             try:
                 text = llm.chat(sys.replace("Responda SOMENTE com JSON válido, sem texto antes ou depois.",
                                             "Siga exatamente o formato pedido."),
