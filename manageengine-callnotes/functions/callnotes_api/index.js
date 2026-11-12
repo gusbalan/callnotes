@@ -186,9 +186,11 @@ app.put('/conversations/:id/chunks/:seq',
     if (['ready', 'analyzing'].includes(conv.status)) throw new HttpError(409, 'CLOSED', 'A conversa já foi finalizada.');
 
     const key = await store.putAudio(req.catalyst, conv, seq, channel, req.body);
-    const fields = { chunks: Math.max(Number(conv.chunks || 0), seq + 1) };
-    if (conv.status === 'recording' || conv.status === 'error') fields.stage = 'Transcrevendo ao vivo';
-    await store.updateConversation(req.catalyst, conv.ROWID, fields);
+    // Só grava no Datastore quando algo muda de verdade (cada UPDATE conta na cota);
+    // o total de blocos é gravado no /finish.
+    if (conv.status === 'error' || (conv.status === 'recording' && conv.stage !== 'Transcrevendo ao vivo')) {
+      await store.updateConversation(req.catalyst, conv.ROWID, { status: 'recording', stage: 'Transcrevendo ao vivo', error: null });
+    }
     // O worker só transcreve quando os canais esperados do bloco chegaram
     const expect = String(req.query.expect || channel).split(',').filter((c) => CHANNELS.has(c));
     await triggerWorker(req, { action: 'chunk', conv, seq, channels: expect });

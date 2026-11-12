@@ -5,7 +5,7 @@
   const API = '/server/callnotes_api';
   const APP_VERSION = '0.1.0';
   const AGENT_DOWNLOAD_URL = 'https://github.com/gusbalan/callnotes/releases/tag/me-callnotes-agent-v0.1.0';
-  const POLL_MS = 5000;
+  const POLL_MS = 15000;   // cada consulta conta na cota de leituras do Datastore
   const LIVE = new Set(['recording', 'transcribing', 'analyzing', 'uploaded']);
   const SIDE_ORDER = ['ManageEngine', 'Parceiro', 'Cliente', 'Outro'];
   const REL_ORDER = [
@@ -350,9 +350,13 @@
     const anyLive = state.list.some((c) => LIVE.has(c.status));
     if (!live && !anyLive) return;
     state.pollTimer = setTimeout(async () => {
-      try { await loadList(); } catch (_) { /* tenta de novo no próximo ciclo */ }
-      if (state.selected) await openConversation(state.selected, { quiet: true });
-      else schedulePoll();
+      if (state.selected) {
+        // só a conversa aberta é consultada; ela mesma atualiza o item na lista
+        await openConversation(state.selected, { quiet: true });
+      } else {
+        try { await loadList(); } catch (_) { /* tenta de novo no próximo ciclo */ }
+        schedulePoll();
+      }
     }, POLL_MS);
   }
 

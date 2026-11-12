@@ -42,6 +42,7 @@ class JobQueue:
         self.current: dict | None = None
         self.processed = 0
         self.failed = 0
+        self.finalize_failures: dict[str, int] = {}   # conv_id -> falhas de finalização nesta instância
         threading.Thread(target=self._loop, name="jobs", daemon=True).start()
 
     def submit(self, job: dict) -> int:
@@ -58,10 +59,18 @@ class JobQueue:
             job = self.q.get()
             self.current = {k: job.get(k) for k in ("action", "conv_id", "seq")}
             try:
+                if job["action"] == "finalize" and self.finalize_failures.get(job["conv_id"], 0) >= 3:
+                    log.warning("Finalização de %s já falhou 3 vezes; ignorando novo pedido (use Reprocessar)",
+                                job["conv_id"])
+                    if not job.get("force"):
+                        continue
+                    self.finalize_failures.pop(job["conv_id"], None)
                 self._run(job)
                 self.processed += 1
             except Exception:  # noqa: BLE001
                 self.failed += 1
+                if job["action"] == "finalize":
+                    self.finalize_failures[job["conv_id"]] = self.finalize_failures.get(job["conv_id"], 0) + 1
                 log.exception("Job falhou: %s", self.current)
             finally:
                 self.current = None
@@ -168,8 +177,9 @@ class JobQueue:
             parsed = _seq_from_key(key)
             if parsed:
                 pending.setdefault(parsed[0], []).append(parsed[1])
+        if pending:
+            store.update_conversation(conv["ROWID"], stage=f"Transcrevendo os últimos {len(pending)} blocos")
         for seq, chans in sorted(pending.items()):
-            store.update_conversation(conv["ROWID"], stage=f"Transcrevendo bloco {seq + 1} de {conv.get('chunks') or '?'}")
             self._transcribe_seq(store, conv, seq, sorted(chans), jl)
 
         seg_keys = sorted(store.list_keys(f"{prefix}/segments/"))

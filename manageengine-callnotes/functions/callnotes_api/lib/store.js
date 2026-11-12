@@ -160,7 +160,11 @@ async function findAgentKey(app, plainKey) {
   const res = await zcql(app, `SELECT * FROM ${T_KEYS} WHERE key_hash = '${q(sha256(plainKey))}'`);
   const row = rows(res, T_KEYS)[0];
   if (!row || String(row.revoked) === 'true') return null;
-  app.datastore().table(T_KEYS).updateRow({ ROWID: row.ROWID, last_used: catalystDate() }).catch(() => {});
+  // "último uso" é gravado no máximo a cada 6 h: cada UPDATE conta na cota do Datastore
+  const last = row.last_used ? Date.parse(String(row.last_used).replace(' ', 'T') + '-03:00') : 0;
+  if (!last || Date.now() - last > 6 * 3600 * 1000) {
+    app.datastore().table(T_KEYS).updateRow({ ROWID: row.ROWID, last_used: catalystDate() }).catch(() => {});
+  }
   return row;
 }
 

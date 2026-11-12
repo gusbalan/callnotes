@@ -166,7 +166,7 @@ children.push(
   step(s5, 'Captura do microfone e do áudio do sistema, blocos de 30 s em WAV 16 kHz mono, fila de envio persistente (se a internet cair, envia depois).'),
   H2('3.6 Publicação e testes'),
   step(s6, 'Workflow de deploy no GitHub Actions (', ['code', '.github/workflows/me-callnotes.yml'], '), porque o ambiente onde eu trabalho não alcança o Catalyst diretamente. Ele roda os testes, publica worker, função e interface com a CLI do Catalyst (token no secret ', ['code', 'CATALYST_TOKEN'], ') e confere a saúde de cada parte.'),
-  step(s6, 'Testes automatizados: API (Node, 5 testes) e worker/agente (Python, 12 testes).'),
+  step(s6, 'Testes automatizados: API (Node, 5 testes) e worker/agente (Python, 14 testes).'),
   step(s6, 'Teste ponta a ponta: fala sintetizada em português simulando uma call, enviada como o agente faria, até a conversa ficar pronta com a análise.'),
 );
 
@@ -275,13 +275,13 @@ children.push(
   H1('8. Validação'),
   table([3600, 6038], ['Verificação', 'Resultado'], [
     ['Testes da API (Node)', '5 de 5 aprovados'],
-    ['Testes do worker e do agente (Python)', '12 de 12 aprovados'],
+    ['Testes do worker e do agente (Python)', '14 de 14 aprovados'],
     ['Saúde da API (/server/callnotes_api/health)', 'ok'],
     ['Interface web (/app/index.html)', 'HTTP 200'],
     ['Saúde do worker (/health)', 'ok, Whisper carregado, LLM configurado'],
     ['Autoteste do agente no Windows', 'aprovado'],
     ['Teste ponta a ponta', E2E
-      ? `${e2eConv.status === 'ready' ? 'aprovado' : 'falhou'} — ${E2E.elapsed_s || '?'} s após o fim do envio${e2eConv.participants_count != null ? `, ${e2eConv.participants_count} participantes identificados` : ''}`
+      ? `${e2eConv.status === 'ready' ? 'aprovado' : 'falhou'}: call simulada de ${Math.round((e2eConv.duration_sec || 0) / 60)} min transcrita e analisada; resultado pronto ${Math.round((E2E.elapsed_s || 0) / 60)} min após o fim da call${e2eConv.participants_count != null ? `, ${e2eConv.participants_count} participantes identificados` : ''}`
       : 'ver relatório no branch me-ci-report'],
   ]),
   gap(),
