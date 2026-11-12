@@ -1,0 +1,428 @@
+{
+ "conversation": {
+  "id": "mwe0y9lb-d5a7a135",
+  "title": null,
+  "platform": "Teste automático (e2e)",
+  "status": "error",
+  "stage": "Erro no processamento",
+  "started_at": "2026-11-12 17:52:50",
+  "duration_sec": 289,
+  "chunks": 10,
+  "summary": null,
+  "participants_count": 0,
+  "error": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SERVER_ERROR', 'details': {}}\", 'status_code': 500}",
+  "created_time": "2026-11-12 17:52:50:101",
+  "modified_time": "2026-11-12 18:03:15:452"
+ },
+ "segments": [
+  {
+   "start": 0,
+   "end": 7,
+   "channel": "mic",
+   "text": "Oi, Maria? Tudo bem? Tá me ouvindo?"
+  },
+  {
+   "start": 0,
+   "end": 7,
+   "channel": "system",
+   "text": "[Som de sinal]"
+  },
+  {
+   "start": 7,
+   "end": 12,
+   "channel": "system",
+   "text": "Oi Gustavo, toque o lindo sim. Toque o ótimo e você?"
+  },
+  {
+   "start": 7,
+   "end": 18,
+   "channel": "mic",
+   "text": "Tudo certo. Rapaz, que calor que tá fazendo aqui em São Paulo hoje, hein?"
+  },
+  {
+   "start": 12,
+   "end": 18,
+   "channel": "system",
+   "text": "[Som de sinal]"
+  },
+  {
+   "start": 18,
+   "end": 25,
+   "channel": "system",
+   "text": "Nem fala a quem campina está 34 graus. E você viu o jogo do Palmeira-Sontem?"
+  },
+  {
+   "start": 18,
+   "end": 32,
+   "channel": "mic",
+   "text": "Vim, sim. Aquele gol do fiozinho foi sofrido. Meu sobro quase teve um..."
+  },
+  {
+   "start": 30,
+   "end": 31,
+   "channel": "mic",
+   "text": "um troço."
+  },
+  {
+   "start": 30,
+   "end": 40,
+   "channel": "system",
+   "text": "Ah, aqui em casa foi a mesma coisa. Bom, vamos lá. Hoje tá comigo também o Ricardo, que é o nosso gerente de contas da Acme."
+  },
+  {
+   "start": 31,
+   "end": 43,
+   "channel": "mic",
+   "text": "Prazer, que cadê-lo?"
+  },
+  {
+   "start": 40,
+   "end": 44,
+   "channel": "system",
+   "text": "Oi, Gustavo, o Ricardo aqui. Prazer."
+  },
+  {
+   "start": 43,
+   "end": 53.04,
+   "channel": "mic",
+   "text": "Então, a ideia hoje é alinhada a peoce do PAM-360 no cliente de vocês, a distribuído"
+  },
+  {
+   "start": 53.04,
+   "end": 54.04,
+   "channel": "mic",
+   "text": "do PAM-360."
+  },
+  {
+   "start": 55,
+   "end": 60,
+   "channel": "system",
+   "text": "Isso, a Odeonci tem hoje uma estrele em cascontas primeiras da Nespalha."
+  },
+  {
+   "start": 60,
+   "end": 66,
+   "channel": "system",
+   "text": "A senha da Senteri Windows, linuxia alguns fideu aos foda-che-nec, e eles não tem cofre de senhas nenhum."
+  },
+  {
+   "start": 66,
+   "end": 70,
+   "channel": "system",
+   "text": "As senhas de administrator ficam numa planilha."
+  },
+  {
+   "start": 70,
+   "end": 76,
+   "channel": "mic",
+   "text": "Entendi. Isso é bem comum. O PIM-300 e C-60-9 é natamente isso."
+  },
+  {
+   "start": 70,
+   "end": 89,
+   "channel": "system",
+   "text": "Eles tinham um incidente que não ano passado, como um ex-funcionário que ainda tinha acesso ao servidor de FPP."
+  },
+  {
+   "start": 76,
+   "end": 82,
+   "channel": "mic",
+   "text": "Cofre de cejas, rotação automática e gravação das sessões privilegiadas."
+  },
+  {
+   "start": 90,
+   "end": 93,
+   "channel": "system",
+   "text": "O dia em que a maçã disse são são prioridades."
+  },
+  {
+   "start": 90,
+   "end": 106,
+   "channel": "mic",
+   "text": "Para a APO seu sujido a gente focada em 3 cabos de 1, descomerta das contas privilegiadas, rotação de seña dos servidores do Ingo-Ingles e gravação de seção FDP SSH."
+  },
+  {
+   "start": 93,
+   "end": 111,
+   "channel": "system",
+   "text": "Faz sentido. E os fideu aos fogos de leque, entram?"
+  },
+  {
+   "start": 111,
+   "end": 121,
+   "channel": "mic",
+   "text": "Podem entrar como quadra do cabo de 1, ciber tempo. O PAM-360 tem integração ativa para rotação de seña em 3 cabos de 1, descomerta das contas privilegiadas."
+  },
+  {
+   "start": 120,
+   "end": 125,
+   "channel": "system",
+   "text": "O que? Qual seria um ambiente necessário?"
+  },
+  {
+   "start": 120,
+   "end": 133.82,
+   "channel": "mic",
+   "text": "uma VM Windows server 2022 com 8 GB de hame, 4 veq pusi 100 GB de disco. Pode ser"
+  },
+  {
+   "start": 125,
+   "end": 143,
+   "channel": "system",
+   "text": "Beleza! O Ricardo consegue pedir essa mesma parte de infraestrutura deles."
+  },
+  {
+   "start": 133.82,
+   "end": 150,
+   "channel": "mic",
+   "text": "para o post-vias que é embutido mesmo para a PS. Ótimo! Eu te manguei a de instalar!"
+  },
+  {
+   "start": 143,
+   "end": 147,
+   "channel": "system",
+   "text": "Conciso sim, eu peço a tua quarta feira."
+  },
+  {
+   "start": 150,
+   "end": 153.4,
+   "channel": "mic",
+   "text": "e a lista de pré-equilíto de cheia até sexta feita."
+  },
+  {
+   "start": 150,
+   "end": 155,
+   "channel": "system",
+   "text": "Ah, só um minuto, deixa eu fechar a janela que tá entrando um barulho aqui."
+  },
+  {
+   "start": 153.4,
+   "end": 169,
+   "channel": "mic",
+   "text": "\"Vou sim, vou levar as crianças para o dramado."
+  },
+  {
+   "start": 155,
+   "end": 161,
+   "channel": "system",
+   "text": "Pronto, vou ver. Você mais de feria sabe o que em novembro, né, Gustavo?"
+  },
+  {
+   "start": 161,
+   "end": 174,
+   "channel": "system",
+   "text": "É maravilhoso, comer um fondu e por mim."
+  },
+  {
+   "start": 169,
+   "end": 171,
+   "channel": "mic",
+   "text": "Dizem que nessa época é lindo.\""
+  },
+  {
+   "start": 174,
+   "end": 178,
+   "channel": "system",
+   "text": "Bom, voltando, e a parte de licenciamento."
+  },
+  {
+   "start": 178.96,
+   "end": 180.96,
+   "channel": "mic",
+   "text": "Pada a peose ali!"
+  },
+  {
+   "start": 180,
+   "end": 184,
+   "channel": "mic",
+   "text": "sem sade 30 dias, gratuita, sem limites de contas."
+  },
+  {
+   "start": 184,
+   "end": 190,
+   "channel": "mic",
+   "text": "A proposta final a gente trabalha com licenciamento por administradores e por dispositivos."
+  },
+  {
+   "start": 190,
+   "end": 203,
+   "channel": "mic",
+   "text": "Sem problema. Eu preparo um compadativo técnico para M360 versus Simelada,"
+  },
+  {
+   "start": 191,
+   "end": 196,
+   "channel": "system",
+   "text": "O cliente quer comparar com o similado. Ele sabe se é uma proposta deles."
+  },
+  {
+   "start": 203,
+   "end": 207,
+   "channel": "mic",
+   "text": "focado em custo total e tempo de implantação."
+  },
+  {
+   "start": 207,
+   "end": 210,
+   "channel": "system",
+   "text": "E só eu não ia muito, você consegue."
+  },
+  {
+   "start": 210,
+   "end": 212,
+   "channel": "system",
+   "text": "Eu não sei o que eu estou fazendo."
+  },
+  {
+   "start": 210,
+   "end": 217,
+   "channel": "mic",
+   "text": "Consigo sim, dia 28, eu te envio."
+  },
+  {
+   "start": 212,
+   "end": 222,
+   "channel": "system",
+   "text": "Outra coisa, eles também perguntaram a de Audi Plus para a auditoria do Activity Directory."
+  },
+  {
+   "start": 222,
+   "end": 224,
+   "channel": "system",
+   "text": "Dá pra mostrar junto."
+  },
+  {
+   "start": 224,
+   "end": 237,
+   "channel": "mic",
+   "text": "Sim, o AD Augie Plus complementa bem, por que a Augie ta a salte da sois no AD em servidor de adquivos, mas eu sugiro uma demo se padada para não misturar com a POC."
+  },
+  {
+   "start": 237,
+   "end": 240,
+   "channel": "system",
+   "text": "Fechado! Então vamos lá, vamos lá!"
+  },
+  {
+   "start": 240,
+   "end": 242,
+   "channel": "mic",
+   "text": "[Som de fio]"
+  },
+  {
+   "start": 240,
+   "end": 242,
+   "channel": "system",
+   "text": "Eu vou te dar uma semana que vem"
+  },
+  {
+   "start": 242,
+   "end": 247,
+   "channel": "mic",
+   "text": "Pode ser. Eu me mando um convite para a quinta feira que vem às dez horas."
+  },
+  {
+   "start": 242,
+   "end": 250.38,
+   "channel": "system",
+   "text": "Perfeito, eu kick off na peça"
+  },
+  {
+   "start": 247,
+   "end": 251,
+   "channel": "mic",
+   "text": "[Som de fio]"
+  },
+  {
+   "start": 250.38,
+   "end": 264.88,
+   "channel": "system",
+   "text": "Ok, eu confiro com ele e te aviso"
+  },
+  {
+   "start": 251,
+   "end": 261,
+   "channel": "mic",
+   "text": "Assim que a vez que estiver pronta a gente faz um kickoff. Eu diria segunda feira, dia três, às 14 horas. Conheci-me de infraestrutura da Odison."
+  },
+  {
+   "start": 265.8,
+   "end": 270,
+   "channel": "system",
+   "text": "E manda um abraço pro pessoal da manhã em dia, a gente se vê!"
+  },
+  {
+   "start": 270,
+   "end": 272,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 270,
+   "end": 273,
+   "channel": "system",
+   "text": "E não é bem que parça e não é em peneiro, não é?"
+  },
+  {
+   "start": 272,
+   "end": 274,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 273,
+   "end": 285,
+   "channel": "system",
+   "text": "Obrigado você, Gustavo. Até mais!"
+  },
+  {
+   "start": 274,
+   "end": 276,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 276,
+   "end": 278,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 278,
+   "end": 280,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 280,
+   "end": 282,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 282,
+   "end": 284,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 284,
+   "end": 286,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 286,
+   "end": 288,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  },
+  {
+   "start": 288,
+   "end": 290,
+   "channel": "mic",
+   "text": "[Som de futebol]"
+  }
+ ],
+ "analysis": null
+}

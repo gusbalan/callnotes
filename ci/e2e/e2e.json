@@ -1,0 +1,231 @@
+{
+ "server": "https://project-rainfall-60095414362.development.catalystserverless.in",
+ "steps": [
+  {
+   "t": 1794516769.3620648,
+   "step": "me",
+   "status": 200,
+   "body": {
+    "user": {
+     "id": "102083000000013007",
+     "email": "gustavo.balan@zohocorp.com",
+     "via": "agent"
+    },
+    "version": "0.1.0"
+   }
+  },
+  {
+   "t": 1794516769.9140372,
+   "step": "audio gerado",
+   "segundos": 289.3,
+   "falas": 39
+  },
+  {
+   "t": 1794516770.31413,
+   "step": "conversa criada",
+   "id": "mwe0y9lb-d5a7a135"
+  },
+  {
+   "t": 1794516772.259326,
+   "step": "bloco 0 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516773.091166,
+   "step": "bloco 0 system",
+   "status": 202
+  },
+  {
+   "t": 1794516783.710846,
+   "step": "bloco 1 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516790.5536401,
+   "step": "bloco 1 system",
+   "status": 202
+  },
+  {
+   "t": 1794516802.2122002,
+   "step": "bloco 2 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516812.0398536,
+   "step": "bloco 2 system",
+   "status": 202
+  },
+  {
+   "t": 1794516823.6762447,
+   "step": "bloco 3 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516830.5282528,
+   "step": "bloco 3 system",
+   "status": 202
+  },
+  {
+   "t": 1794516842.163568,
+   "step": "bloco 4 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516849.0187824,
+   "step": "bloco 4 system",
+   "status": 202
+  },
+  {
+   "t": 1794516858.369013,
+   "step": "bloco 5 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516867.4692862,
+   "step": "bloco 5 system",
+   "status": 202
+  },
+  {
+   "t": 1794516879.118373,
+   "step": "bloco 6 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516885.8404264,
+   "step": "bloco 6 system",
+   "status": 202
+  },
+  {
+   "t": 1794516894.315497,
+   "step": "bloco 7 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516905.9626906,
+   "step": "bloco 7 system",
+   "status": 202
+  },
+  {
+   "t": 1794516913.3047662,
+   "step": "bloco 8 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516921.973017,
+   "step": "bloco 8 system",
+   "status": 202
+  },
+  {
+   "t": 1794516933.4656014,
+   "step": "bloco 9 mic",
+   "status": 202
+  },
+  {
+   "t": 1794516939.6520498,
+   "step": "bloco 9 system",
+   "status": 202
+  },
+  {
+   "t": 1794516948.8463597,
+   "step": "finish",
+   "status": 200
+  },
+  {
+   "t": 1794516949.3080633,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Finalizando a transcrição",
+   "segmentos": 36,
+   "decorrido": 0,
+   "erro": null
+  },
+  {
+   "t": 1794516968.7495284,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Transcrevendo bloco 7 de 10",
+   "segmentos": 36,
+   "decorrido": 19,
+   "erro": null
+  },
+  {
+   "t": 1794516988.219214,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Transcrevendo bloco 8 de 10",
+   "segmentos": 42,
+   "decorrido": 39,
+   "erro": null
+  },
+  {
+   "t": 1794517024.7679923,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Transcrevendo bloco 9 de 10",
+   "segmentos": 48,
+   "decorrido": 75,
+   "erro": null
+  },
+  {
+   "t": 1794517041.424479,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Transcrevendo bloco 9 de 10",
+   "segmentos": 56,
+   "decorrido": 92,
+   "erro": null
+  },
+  {
+   "t": 1794517060.9303622,
+   "step": "estado",
+   "status": "transcribing",
+   "etapa": "Transcrevendo bloco 10 de 10",
+   "segmentos": 56,
+   "decorrido": 112,
+   "erro": null
+  },
+  {
+   "t": 1794517076.4861963,
+   "step": "estado",
+   "status": "analyzing",
+   "etapa": "Analisando a conversa (1/3)",
+   "segmentos": 68,
+   "decorrido": 127,
+   "erro": null
+  },
+  {
+   "t": 1794517279.0855904,
+   "step": "estado",
+   "status": "analyzing",
+   "etapa": "Analisando a conversa (2/3)",
+   "segmentos": 68,
+   "decorrido": 330,
+   "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SERVER_ERROR', 'details': {}}\", 'status_code': 500}"
+  },
+  {
+   "t": 1794517403.5121222,
+   "step": "estado",
+   "status": "error",
+   "etapa": "Erro no processamento",
+   "segmentos": 68,
+   "decorrido": 454,
+   "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SERVER_ERROR', 'details': {}}\", 'status_code': 500}"
+  }
+ ],
+ "result": {
+  "id": "mwe0y9lb-d5a7a135",
+  "title": null,
+  "platform": "Teste automático (e2e)",
+  "status": "error",
+  "stage": "Erro no processamento",
+  "started_at": "2026-11-12 17:52:50",
+  "duration_sec": 289,
+  "chunks": 10,
+  "summary": null,
+  "participants_count": 0,
+  "error": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SERVER_ERROR', 'details': {}}\", 'status_code': 500}",
+  "created_time": "2026-11-12 17:52:50:101",
+  "modified_time": "2026-11-12 18:03:15:452"
+ },
+ "elapsed_s": 454
+}

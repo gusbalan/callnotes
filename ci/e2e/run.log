@@ -1,0 +1,34 @@
+[20:52:49] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
+[20:52:49] audio gerado {"segundos": 289.3, "falas": 39}
+[20:52:50] conversa criada {"id": "mwe0y9lb-d5a7a135"}
+[20:52:52] bloco 0 mic {"status": 202}
+[20:52:53] bloco 0 system {"status": 202}
+[20:53:03] bloco 1 mic {"status": 202}
+[20:53:10] bloco 1 system {"status": 202}
+[20:53:22] bloco 2 mic {"status": 202}
+[20:53:32] bloco 2 system {"status": 202}
+[20:53:43] bloco 3 mic {"status": 202}
+[20:53:50] bloco 3 system {"status": 202}
+[20:54:02] bloco 4 mic {"status": 202}
+[20:54:09] bloco 4 system {"status": 202}
+[20:54:18] bloco 5 mic {"status": 202}
+[20:54:27] bloco 5 system {"status": 202}
+[20:54:39] bloco 6 mic {"status": 202}
+[20:54:45] bloco 6 system {"status": 202}
+[20:54:54] bloco 7 mic {"status": 202}
+[20:55:05] bloco 7 system {"status": 202}
+[20:55:13] bloco 8 mic {"status": 202}
+[20:55:21] bloco 8 system {"status": 202}
+[20:55:33] bloco 9 mic {"status": 202}
+[20:55:39] bloco 9 system {"status": 202}
+[20:55:48] finish {"status": 200}
+[20:55:49] estado {"status": "transcribing", "etapa": "Finalizando a transcrição", "segmentos": 36, "decorrido": 0, "erro": null}
+[20:56:08] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 36, "decorrido": 19, "erro": null}
+[20:56:28] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 42, "decorrido": 39, "erro": null}
+[20:57:04] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 48, "decorrido": 75, "erro": null}
+[20:57:21] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 56, "decorrido": 92, "erro": null}
+[20:57:40] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 10 de 10", "segmentos": 56, "decorrido": 112, "erro": null}
+[20:57:56] estado {"status": "analyzing", "etapa": "Analisando a conversa (1/3)", "segmentos": 68, "decorrido": 127, "erro": null}
+[21:01:19] estado {"status": "analyzing", "etapa": "Analisando a conversa (2/3)", "segmentos": 68, "decorrido": 330, "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.IN
+[21:03:23] estado {"status": "error", "etapa": "Erro no processamento", "segmentos": 68, "decorrido": 454, "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SER
+RESULTADO: FALHOU
