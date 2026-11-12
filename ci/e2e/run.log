@@ -1,0 +1,31 @@
+[20:07:00] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
+[20:07:00] audio gerado {"segundos": 289.3, "falas": 39}
+[20:07:01] conversa criada {"id": "mwdzbcha-114b6124"}
+[20:07:03] bloco 0 mic {"status": 202}
+[20:07:04] bloco 0 system {"status": 202}
+[20:07:15] bloco 1 mic {"status": 202}
+[20:07:27] bloco 1 system {"status": 202}
+[20:07:36] bloco 2 mic {"status": 202}
+[20:07:47] bloco 2 system {"status": 202}
+[20:07:59] bloco 3 mic {"status": 202}
+[20:08:10] bloco 3 system {"status": 202}
+[20:08:14] bloco 4 mic {"status": 202}
+[20:08:25] bloco 4 system {"status": 202}
+[20:08:37] bloco 5 mic {"status": 202}
+[20:08:47] bloco 5 system {"status": 202}
+[20:08:58] bloco 6 mic {"status": 202}
+[20:09:10] bloco 6 system {"status": 202}
+[20:09:22] bloco 7 mic {"status": 202}
+[20:09:28] bloco 7 system {"status": 202}
+[20:09:40] bloco 8 mic {"status": 202}
+[20:09:45] bloco 8 system {"status": 202}
+[20:09:56] bloco 9 mic {"status": 202}
+[20:10:01] bloco 9 system {"status": 202}
+[20:10:01] finish {"status": 200}
+[20:10:02] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 3 de 10", "segmentos": 19, "decorrido": 0, "erro": null}
+[20:10:17] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 4 de 10", "segmentos": 19, "decorrido": 15, "erro": null}
+[20:11:04] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 5 de 10", "segmentos": 23, "decorrido": 62, "erro": null}
+[20:12:36] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 6 de 10", "segmentos": 29, "decorrido": 154, "erro": null}
+[20:13:22] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 37, "decorrido": 201, "erro": null}
+[20:14:24] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 43, "decorrido": 262, "erro": null}
+[20:15:10] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 55, "decorrido": 309, "erro": null}
