@@ -1,1 +1,1 @@
-{"app":"ManageEngine CallNotes worker","current":{"action":"chunk","conv_id":"mwdy4nhk-9f6c2908","seq":5},"failed":0,"llm_body_style":"prompt","llm_configured":true,"ok":true,"processed":1,"queue":0,"secret_configured":true,"version":"0.1.0","whisper_loaded":false,"whisper_model":"small-q5_1"}
+{"app":"ManageEngine CallNotes worker","current":null,"failed":0,"llm_body_style":"prompt","llm_configured":true,"ok":true,"processed":0,"queue":0,"secret_configured":true,"version":"0.1.0","whisper_loaded":false,"whisper_model":"small-q5_1"}
