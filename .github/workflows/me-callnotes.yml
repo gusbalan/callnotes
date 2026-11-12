@@ -165,8 +165,8 @@ jobs:
           bash ${{ env.APP_DIR }}/ci/publish_report.sh report deploy
 
   e2e:
-    needs: test
-    if: ${{ inputs.e2e_key != '' }}
+    needs: [test, deploy]      # só depois do deploy, para testar a versão nova
+    if: ${{ !cancelled() && inputs.e2e_key != '' && needs.test.result == 'success' && needs.deploy.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
