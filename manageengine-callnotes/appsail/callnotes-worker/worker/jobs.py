@@ -106,16 +106,17 @@ class JobQueue:
     def _diag_llm(self, app, jl: JobLog) -> None:
         """Mede a latência do LLM Serving com prompts de tamanhos crescentes."""
         llm = LLMClient(app, jl)
-        sample = ("[00:01:10] Participantes: A Horizonte tem 300 contas privilegiadas e as senhas ficam numa "
-                  "planilha compartilhada; queremos rotação automática e gravação de sessão.\n") * 40
-        tests = [("mínimo", "Responda apenas: ok", ""),
-                 ("json curto", an.system_prompt("Gustavo"), 'Responda com {"ok": true}.'),
-                 ("trecho ~300 tokens", an.system_prompt("Gustavo"), an.topics_prompt(sample[:1000], {})),
-                 ("trecho ~1200 tokens", an.system_prompt("Gustavo"), an.topics_prompt(sample[:4300], {}))]
-        for name, system, user in tests:
+        from pathlib import Path
+        real = (Path(__file__).with_name("diag_sample.txt")).read_text(encoding="utf-8")
+        sys_p = an.system_prompt("Gustavo")
+        tests = [("call real ~1250 tokens, sem sufixo", sys_p, an.topics_prompt(real, {}), ""),
+                 ("call real ~1250 tokens, /nothink", sys_p, an.topics_prompt(real, {}), "/nothink"),
+                 ("call real ~600 tokens, /nothink", sys_p, an.topics_prompt(real[:2200], {}), "/nothink"),
+                 ("call real ~600 tokens, sem sufixo", sys_p, an.topics_prompt(real[:2200], {}), "")]
+        for name, system, user, suffix in tests:
             t0 = time.monotonic()
             try:
-                text = llm.chat(system, user, retries=0)
+                text = llm.chat(system, user, retries=0, suffix=suffix)
                 jl.warn(f"Diagnóstico LLM [{name}]: ok em {time.monotonic() - t0:.1f} s",
                         {"chars_entrada": len(system) + len(user), "chars_saida": len(text), "inicio": text[:300],
                          "usage": llm.calls[-1].get("usage") if llm.calls else None})
@@ -199,7 +200,13 @@ class JobQueue:
             jl.info(msg)
             store.update_conversation(conv["ROWID"], stage=msg)
 
-        result = an.analyze(llm, segments, meta, user_label, progress)
+        try:
+            result = an.analyze(llm, segments, meta, user_label, progress)
+        except Exception as e:
+            # marca o erro para a interface mostrar (e o keepalive não insistir); "Reprocessar" tenta de novo
+            store.update_conversation(conv["ROWID"], status="error", stage="Erro na análise da IA",
+                                      error=f"{type(e).__name__}: {e}"[:9000])
+            raise
         result["usuario_rotulo"] = user_label
         result["llm_chamadas"] = llm.calls
         store.put_json(f"{prefix}/analysis.json", result)

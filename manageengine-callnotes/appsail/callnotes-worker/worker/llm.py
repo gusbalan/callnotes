@@ -32,6 +32,8 @@ ORG_ID = os.environ.get("LLM_ORG_ID", "").strip()
 LLM_ENVIRONMENT = os.environ.get("LLM_ENVIRONMENT", "Development").strip()
 BODY_STYLE = os.environ.get("LLM_BODY_STYLE", "prompt").strip().lower()
 MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
+# Texto anexado ao fim de cada prompt (ex.: "/nothink" desliga o raciocínio de modelos GLM/Qwen).
+PROMPT_SUFFIX = os.environ.get("LLM_PROMPT_SUFFIX", "")
 
 
 class LLMError(RuntimeError):
@@ -82,14 +84,15 @@ class LLMClient:
         self.joblog = joblog
         self.calls: list[dict] = []
 
-    def _body(self, system: str, user: str, max_tokens: int, temperature: float) -> dict:
+    def _body(self, system: str, user: str, max_tokens: int, temperature: float, suffix: str | None = None) -> dict:
+        suffix = PROMPT_SUFFIX if suffix is None else suffix
         if BODY_STYLE == "prompt":
-            return {"prompt": f"{system}\n\n{user}"}
+            return {"prompt": f"{system}\n\n{user}" + (f"\n\n{suffix}" if suffix else "")}
         return {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "max_tokens": max_tokens, "temperature": temperature}
 
     def chat(self, system: str, user: str, *, max_tokens: int = MAX_TOKENS, temperature: float = 0.2,
-             retries: int = 2) -> str:
+             retries: int = 2, suffix: str | None = None) -> str:
         headers = {"Content-Type": "application/json"}
         if LLM_KEY:
             headers["X-QUICKML-ENDPOINT-KEY"] = LLM_KEY
@@ -97,7 +100,7 @@ class LLMClient:
             headers["CATALYST-ORG"] = ORG_ID
         if LLM_ENVIRONMENT:
             headers["Environment"] = LLM_ENVIRONMENT
-        body = self._body(system, user, max_tokens, temperature)
+        body = self._body(system, user, max_tokens, temperature, suffix)
         last: Exception | None = None
         for attempt in range(retries + 1):
             t0 = time.monotonic()
