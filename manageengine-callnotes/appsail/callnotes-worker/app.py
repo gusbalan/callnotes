@@ -12,6 +12,7 @@ import threading
 
 from flask import Flask, jsonify, request
 
+from worker.catalyst_ctx import forwarded_headers
 from worker.jobs import JobQueue
 from worker.llm import BODY_STYLE, LLM_URL
 from worker.version import APP_VERSION
@@ -52,8 +53,10 @@ def submit_job():
     body = request.get_json(silent=True) or {}
     if body.get("action") not in ("chunk", "finalize") or not body.get("conv_id") or not body.get("owner_id"):
         return jsonify({"error": "invalid job"}), 400
-    headers = {k.lower(): v for k, v in request.headers.items() if k.lower().startswith("x-zc-")}
-    if not headers:
+    headers = forwarded_headers(request.headers.items())
+    if not headers.get("x-zc-admin-cred-token"):
+        log.error("Pedido sem credencial de administrador; cabeçalhos recebidos: %s",
+                  sorted(k.lower() for k, _ in request.headers.items()))
         return jsonify({"error": "missing catalyst credentials"}), 400
     position = jobs.submit({**body, "headers": headers})
     return jsonify({"accepted": True, "queue_position": position}), 202

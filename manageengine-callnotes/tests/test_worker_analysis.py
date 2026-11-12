@@ -127,3 +127,12 @@ def test_echo_removed_and_hallucinations():
            Segment(2, 5, "mic", "Bom dia, pessoal")]
     assert [s.text for s in merge_channels(mic, system)] == ["Bom dia, pessoal", "A gente precisa de 300 licenças até março"]
     assert is_hallucination("Legendas pela comunidade Amara.org") and not is_hallucination("Vamos fechar")
+
+
+def test_forwarded_headers_restaura_credenciais():
+    from worker.catalyst_ctx import forwarded_headers
+    items = [("X-Cn-Fwd-Admin-Cred-Token", "tok"), ("X-Cn-Fwd-Admin-Cred-Type", "token"),
+             ("X-Zc-Admin-Cred-Token", "reescrito-pelo-gateway"), ("Content-Type", "application/json")]
+    h = forwarded_headers(items)
+    assert h == {"x-zc-admin-cred-token": "tok", "x-zc-admin-cred-type": "token"}
+    assert forwarded_headers([("X-ZC-ProjectId", "1")]) == {"x-zc-projectid": "1"}

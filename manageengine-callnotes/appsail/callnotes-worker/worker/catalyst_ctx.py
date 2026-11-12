@@ -21,6 +21,24 @@ LOG_BUCKET = os.environ.get("LOG_BUCKET", "logs-callnotes")
 T_CONV = "Conversations"
 
 
+FORWARD_PREFIX = "x-cn-fwd-"
+
+
+def forwarded_headers(items) -> dict[str, str]:
+    """Credenciais repassadas pela API (x-cn-fwd-*), com os nomes x-zc-* restaurados.
+
+    Os cabeçalhos x-zc-* que chegam direto são o fallback (o gateway do AppSail
+    pode reescrevê-los, por isso a API os envia com outro prefixo)."""
+    direct, forwarded = {}, {}
+    for k, v in items:
+        key = k.lower()
+        if key.startswith(FORWARD_PREFIX):
+            forwarded["x-zc-" + key[len(FORWARD_PREFIX):]] = v
+        elif key.startswith("x-zc-"):
+            direct[key] = v
+    return forwarded or direct
+
+
 def init_app(headers: dict[str, str]):
     """Inicializa o SDK nesta thread com escopo de administrador do projeto."""
     req = SimpleNamespace(headers={k.lower(): v for k, v in headers.items()})

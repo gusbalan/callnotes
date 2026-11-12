@@ -12,11 +12,15 @@ const WORKER_URL = (process.env.WORKER_URL || '').replace(/\/+$/, '');
 const WORKER_SECRET = process.env.WORKER_SECRET || '';
 const TIMEOUT_MS = 10000;
 
+// O gateway do AppSail descarta/reescreve cabeçalhos x-zc-* vindos de fora, então
+// eles viajam com outro prefixo (x-cn-fwd-*) e o worker restaura os nomes originais.
+const FORWARD_PREFIX = 'x-cn-fwd-';
+
 function catalystHeaders(req) {
   const out = {};
   for (const [k, v] of Object.entries(req.headers)) {
     const key = k.toLowerCase();
-    if (key.startsWith('x-zc-') && key !== 'x-zc-cookie' && typeof v === 'string') out[key] = v;
+    if (key.startsWith('x-zc-') && key !== 'x-zc-cookie' && typeof v === 'string') out[FORWARD_PREFIX + key.slice(5)] = v;
   }
   return out;
 }
@@ -54,4 +58,4 @@ async function triggerWorker(req, { action, conv, seq, channels, force }) {
   }
 }
 
-module.exports = { triggerWorker };
+module.exports = { triggerWorker, catalystHeaders, FORWARD_PREFIX };
