@@ -120,6 +120,9 @@ def main(server: str, key: str, out: Path) -> int:
             last = state
         if c["status"] in ("ready", "error"):
             break
+        if state[2] == 0 and time.time() - t0 > 8 * 60:
+            step("sem transcrição após 8 min; encerrando o teste")
+            break
         time.sleep(15)
 
     (out / "conversation.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

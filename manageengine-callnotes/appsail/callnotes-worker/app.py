@@ -58,6 +58,8 @@ def submit_job():
         log.error("Pedido sem credencial de administrador; cabeçalhos recebidos: %s",
                   sorted(k.lower() for k, _ in request.headers.items()))
         return jsonify({"error": "missing catalyst credentials"}), 400
+    log.info("Job %s recebido: credenciais %s, tipo admin=%r, tipo usuário=%r", body.get("action"),
+             sorted(headers), headers.get("x-zc-admin-cred-type"), headers.get("x-zc-user-cred-type"))
     position = jobs.submit({**body, "headers": headers})
     return jsonify({"accepted": True, "queue_position": position}), 202
 
