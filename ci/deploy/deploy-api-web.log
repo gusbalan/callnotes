@@ -1,4 +1,4 @@
-(node:2688) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+(node:2690) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ⚠ Failed to retrieve the domain name, so the function URL generation was skipped.
 
