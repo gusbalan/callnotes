@@ -1,34 +1,37 @@
-[20:52:49] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
-[20:52:49] audio gerado {"segundos": 289.3, "falas": 39}
-[20:52:50] conversa criada {"id": "mwe0y9lb-d5a7a135"}
-[20:52:52] bloco 0 mic {"status": 202}
-[20:52:53] bloco 0 system {"status": 202}
-[20:53:03] bloco 1 mic {"status": 202}
-[20:53:10] bloco 1 system {"status": 202}
-[20:53:22] bloco 2 mic {"status": 202}
-[20:53:32] bloco 2 system {"status": 202}
-[20:53:43] bloco 3 mic {"status": 202}
-[20:53:50] bloco 3 system {"status": 202}
-[20:54:02] bloco 4 mic {"status": 202}
-[20:54:09] bloco 4 system {"status": 202}
-[20:54:18] bloco 5 mic {"status": 202}
-[20:54:27] bloco 5 system {"status": 202}
-[20:54:39] bloco 6 mic {"status": 202}
-[20:54:45] bloco 6 system {"status": 202}
-[20:54:54] bloco 7 mic {"status": 202}
-[20:55:05] bloco 7 system {"status": 202}
-[20:55:13] bloco 8 mic {"status": 202}
-[20:55:21] bloco 8 system {"status": 202}
-[20:55:33] bloco 9 mic {"status": 202}
-[20:55:39] bloco 9 system {"status": 202}
-[20:55:48] finish {"status": 200}
-[20:55:49] estado {"status": "transcribing", "etapa": "Finalizando a transcrição", "segmentos": 36, "decorrido": 0, "erro": null}
-[20:56:08] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 36, "decorrido": 19, "erro": null}
-[20:56:28] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 42, "decorrido": 39, "erro": null}
-[20:57:04] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 48, "decorrido": 75, "erro": null}
-[20:57:21] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 56, "decorrido": 92, "erro": null}
-[20:57:40] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 10 de 10", "segmentos": 56, "decorrido": 112, "erro": null}
-[20:57:56] estado {"status": "analyzing", "etapa": "Analisando a conversa (1/3)", "segmentos": 68, "decorrido": 127, "erro": null}
-[21:01:19] estado {"status": "analyzing", "etapa": "Analisando a conversa (2/3)", "segmentos": 68, "decorrido": 330, "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.IN
-[21:03:23] estado {"status": "error", "etapa": "Erro no processamento", "segmentos": 68, "decorrido": 454, "erro": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SER
-RESULTADO: FALHOU
+[21:07:19] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
+[21:07:19] audio gerado {"segundos": 289.3, "falas": 39}
+[21:07:20] conversa criada {"id": "mwe1gwrf-1f286a7c"}
+[21:07:22] bloco 0 mic {"status": 202}
+[21:07:23] bloco 0 system {"status": 202}
+[21:07:34] bloco 1 mic {"status": 202}
+[21:07:41] bloco 1 system {"status": 202}
+[21:07:53] bloco 2 mic {"status": 202}
+[21:08:05] bloco 2 system {"status": 202}
+[21:08:07] bloco 3 mic {"status": 202}
+[21:08:17] bloco 3 system {"status": 202}
+[21:08:25] bloco 4 mic {"status": 202}
+[21:08:37] bloco 4 system {"status": 202}
+[21:08:44] bloco 5 mic {"status": 202}
+[21:08:53] bloco 5 system {"status": 202}
+[21:09:02] bloco 6 mic {"status": 202}
+[21:09:14] bloco 6 system {"status": 202}
+[21:09:21] bloco 7 mic {"status": 202}
+[21:09:29] bloco 7 system {"status": 202}
+[21:09:41] bloco 8 mic {"status": 202}
+[21:09:48] bloco 8 system {"status": 202}
+[21:09:57] bloco 9 mic {"status": 202}
+[21:10:09] bloco 9 system {"status": 202}
+[21:10:15] finish {"status": 200}
+[21:10:19] estado {"status": "transcribing", "etapa": "Finalizando a transcrição", "segmentos": 36, "decorrido": 4, "erro": null}
+[21:10:38] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 44, "decorrido": 23, "erro": null}
+[21:10:58] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 50, "decorrido": 43, "erro": null}
+[21:11:37] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 56, "decorrido": 82, "erro": null}
+[21:11:54] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 64, "decorrido": 99, "erro": null}
+[21:12:13] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 10 de 10", "segmentos": 76, "decorrido": 117, "erro": null}
+[21:12:28] estado {"status": "analyzing", "etapa": "Analisando a conversa (1/3)", "segmentos": 76, "decorrido": 133, "erro": null}
+[21:14:33] estado {"status": "analyzing", "etapa": "Analisando a conversa (2/3)", "segmentos": 76, "decorrido": 258, "erro": null}
+[21:16:37] estado {"status": "analyzing", "etapa": "Analisando a conversa (3/3)", "segmentos": 76, "decorrido": 382, "erro": null}
+[21:17:24] estado {"status": "analyzing", "etapa": "Identificando as partes envolvidas", "segmentos": 76, "decorrido": 429, "erro": null}
+[21:18:26] estado {"status": "analyzing", "etapa": "Identificando quem falou", "segmentos": 76, "decorrido": 491, "erro": null}
+[21:19:29] estado {"status": "ready", "etapa": "Pronta", "segmentos": 76, "decorrido": 553, "erro": null}
+RESULTADO: OK

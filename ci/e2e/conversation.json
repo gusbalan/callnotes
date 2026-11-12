@@ -1,20 +1,26 @@
 {
  "conversation": {
-  "id": "mwe0y9lb-d5a7a135",
-  "title": null,
+  "id": "mwe1gwrf-1f286a7c",
+  "title": "Alinhamento PAM-360 e Licenciamento na Odeon",
   "platform": "Teste automático (e2e)",
-  "status": "error",
-  "stage": "Erro no processamento",
-  "started_at": "2026-11-12 17:52:50",
+  "status": "ready",
+  "stage": "Pronta",
+  "started_at": "2026-11-12 18:07:19",
   "duration_sec": 289,
   "chunks": 10,
-  "summary": null,
-  "participants_count": 0,
-  "error": "LLMError: LLM excedeu o tempo limite (60 s): {'code': 'API_ERROR', 'message': \"Request failed with status 500 and response data : {'code': 'INTERNAL_SERVER_ERROR', 'message': 'ziahub.error.INTERNAL_SERVER_ERROR', 'details': {}}\", 'status_code': 500}",
-  "created_time": "2026-11-12 17:52:50:101",
-  "modified_time": "2026-11-12 18:03:15:452"
+  "summary": "O objetivo foi alinhar a estratégia de PAM-360 para o cliente Odeon, focando na eliminação de senhas em planilhas e na definição da infraestrutura técnica. Foi definido o ambiente necessário para a instalação e agendado o kickoff do projeto para segunda-feira. Além disso, foram estabelecidos prazos para o envio de materiais, checklist e comparativo técnico entre M360 e Simelada.",
+  "participants_count": 3,
+  "error": null,
+  "created_time": "2026-11-12 18:07:19:944",
+  "modified_time": "2026-11-12 18:19:16:182"
  },
  "segments": [
+  {
+   "start": 0,
+   "end": 2,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
   {
    "start": 0,
    "end": 7,
@@ -22,16 +28,22 @@
    "text": "Oi, Maria? Tudo bem? Tá me ouvindo?"
   },
   {
-   "start": 0,
-   "end": 7,
+   "start": 2,
+   "end": 4,
    "channel": "system",
-   "text": "[Som de sinal]"
+   "text": "Eu vou te dar um abraço."
   },
   {
-   "start": 7,
-   "end": 12,
+   "start": 4,
+   "end": 6,
    "channel": "system",
-   "text": "Oi Gustavo, toque o lindo sim. Toque o ótimo e você?"
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 6,
+   "end": 8,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
   },
   {
    "start": 7,
@@ -40,22 +52,70 @@
    "text": "Tudo certo. Rapaz, que calor que tá fazendo aqui em São Paulo hoje, hein?"
   },
   {
+   "start": 8,
+   "end": 10,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 10,
+   "end": 12,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
    "start": 12,
+   "end": 14,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 14,
+   "end": 16,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 16,
    "end": 18,
    "channel": "system",
-   "text": "[Som de sinal]"
+   "text": "Eu vou te dar um abraço."
   },
   {
    "start": 18,
-   "end": 25,
+   "end": 20,
    "channel": "system",
-   "text": "Nem fala a quem campina está 34 graus. E você viu o jogo do Palmeira-Sontem?"
+   "text": "Eu vou te dar um abraço."
   },
   {
    "start": 18,
    "end": 32,
    "channel": "mic",
    "text": "Vim, sim. Aquele gol do fiozinho foi sofrido. Meu sobro quase teve um..."
+  },
+  {
+   "start": 20,
+   "end": 22,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 22,
+   "end": 24,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 24,
+   "end": 26,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
+  },
+  {
+   "start": 26,
+   "end": 28,
+   "channel": "system",
+   "text": "Eu vou te dar um abraço."
   },
   {
    "start": 30,
@@ -67,7 +127,7 @@
    "start": 30,
    "end": 40,
    "channel": "system",
-   "text": "Ah, aqui em casa foi a mesma coisa. Bom, vamos lá. Hoje tá comigo também o Ricardo, que é o nosso gerente de contas da Acme."
+   "text": "Ah, aqui em casa foi a mesma coisa. Bom, vamos lá. Hoje tá comigo também, o Ricardo, que é o nosso gerente de contas da Acme."
   },
   {
    "start": 31,
@@ -97,31 +157,19 @@
    "start": 55,
    "end": 60,
    "channel": "system",
-   "text": "Isso, a Odeonci tem hoje uma estrele em cascontas primeiras da Nespalha."
+   "text": "Isso, a Odeon te tem hoje uma estrele em Taston Tastri, veja a da Nespaia."
   },
   {
    "start": 60,
-   "end": 66,
+   "end": 62,
    "channel": "system",
-   "text": "A senha da Senteri Windows, linuxia alguns fideu aos foda-che-nec, e eles não tem cofre de senhas nenhum."
-  },
-  {
-   "start": 66,
-   "end": 70,
-   "channel": "system",
-   "text": "As senhas de administrator ficam numa planilha."
+   "text": "As senhas de administração ficam numa planilha."
   },
   {
    "start": 70,
    "end": 76,
    "channel": "mic",
    "text": "Entendi. Isso é bem comum. O PIM-300 e C-60-9 é natamente isso."
-  },
-  {
-   "start": 70,
-   "end": 89,
-   "channel": "system",
-   "text": "Eles tinham um incidente que não ano passado, como um ex-funcionário que ainda tinha acesso ao servidor de FPP."
   },
   {
    "start": 76,
@@ -145,7 +193,7 @@
    "start": 93,
    "end": 111,
    "channel": "system",
-   "text": "Faz sentido. E os fideu aos fogos de leque, entram?"
+   "text": "Faz sentido. E os fideu aos fodeuxi, né? Entra."
   },
   {
    "start": 111,
@@ -169,13 +217,13 @@
    "start": 125,
    "end": 143,
    "channel": "system",
-   "text": "Beleza! O Ricardo consegue pedir essa mesma parte de infraestrutura deles."
+   "text": "Beleza, o Ricardo consegue pedir essa mesma parte de infraestrutura deles."
   },
   {
    "start": 133.82,
-   "end": 150,
+   "end": 150.02,
    "channel": "mic",
-   "text": "para o post-vias que é embutido mesmo para a PS. Ótimo! Eu te manguei a de instalar!"
+   "text": "para o post-vias que é embutido mesmo para a POS. Ó Tim, eu te manguei a de instalas."
   },
   {
    "start": 143,
@@ -205,7 +253,7 @@
    "start": 155,
    "end": 161,
    "channel": "system",
-   "text": "Pronto, vou ver. Você mais de feria sabe o que em novembro, né, Gustavo?"
+   "text": "Pronto, vou ver. Você mais de feria sabe o que eu me lembro, né, Gustavo?"
   },
   {
    "start": 161,
@@ -227,9 +275,9 @@
   },
   {
    "start": 178.96,
-   "end": 180.96,
+   "end": 180,
    "channel": "mic",
-   "text": "Pada a peose ali!"
+   "text": "Pada a peose ali."
   },
   {
    "start": 180,
@@ -253,7 +301,7 @@
    "start": 191,
    "end": 196,
    "channel": "system",
-   "text": "O cliente quer comparar com o similado. Ele sabe se é uma proposta deles."
+   "text": "O cliente quer comparar com o similado. Ele sabe se meda uma proposta deles."
   },
   {
    "start": 203,
@@ -265,7 +313,7 @@
    "start": 207,
    "end": 210,
    "channel": "system",
-   "text": "E só eu não ia muito, você consegue."
+   "text": "E só eu não tenho muito, você consegue."
   },
   {
    "start": 210,
@@ -283,7 +331,7 @@
    "start": 212,
    "end": 222,
    "channel": "system",
-   "text": "Outra coisa, eles também perguntaram a de Audi Plus para a auditoria do Activity Directory."
+   "text": "Outra coisa, eles também perguntaram para o DIG Plus, para a auditoria do Activity Directory."
   },
   {
    "start": 222,
@@ -301,7 +349,7 @@
    "start": 237,
    "end": 240,
    "channel": "system",
-   "text": "Fechado! Então vamos lá, vamos lá!"
+   "text": "Fechado! Então vamos a ver o do A.B."
   },
   {
    "start": 240,
@@ -313,7 +361,7 @@
    "start": 240,
    "end": 242,
    "channel": "system",
-   "text": "Eu vou te dar uma semana que vem"
+   "text": "Eu vou te dar uma semana que vem."
   },
   {
    "start": 242,
@@ -325,7 +373,7 @@
    "start": 242,
    "end": 250.38,
    "channel": "system",
-   "text": "Perfeito, eu kick off na peça"
+   "text": "Perfeito, eu kick off na peça."
   },
   {
    "start": 247,
@@ -337,7 +385,7 @@
    "start": 250.38,
    "end": 264.88,
    "channel": "system",
-   "text": "Ok, eu confiro com ele e te aviso"
+   "text": "Ok, eu confiro com ele e te aviso."
   },
   {
    "start": 251,
@@ -361,7 +409,7 @@
    "start": 270,
    "end": 273,
    "channel": "system",
-   "text": "E não é bem que parça e não é em peneiro, não é?"
+   "text": "E não me vindo de parcero sem ver membro, né?"
   },
   {
    "start": 272,
@@ -373,7 +421,7 @@
    "start": 273,
    "end": 285,
    "channel": "system",
-   "text": "Obrigado você, Gustavo. Até mais!"
+   "text": "Obrigado você, Gustavo. Até mais."
   },
   {
    "start": 274,
@@ -424,5 +472,512 @@
    "text": "[Som de futebol]"
   }
  ],
- "analysis": null
+ "analysis": {
+  "app_version": "0.1.0",
+  "generated_at": "2026-11-12T21:19:16.063782+00:00",
+  "titulo": "Alinhamento PAM-360 e Licenciamento na Odeon",
+  "visao_geral": "O objetivo foi alinhar a estratégia de PAM-360 para o cliente Odeon, focando na eliminação de senhas em planilhas e na definição da infraestrutura técnica. Foi definido o ambiente necessário para a instalação e agendado o kickoff do projeto para segunda-feira. Além disso, foram estabelecidos prazos para o envio de materiais, checklist e comparativo técnico entre M360 e Simelada.",
+  "topicos": [
+   {
+    "titulo": "Alinhamento do PAM-360 na Odeon",
+    "inicio": "00:00:43",
+    "resumo": "Alinhamento sobre a distribuição do PAM-360 no cliente Odeon.",
+    "pontos": [
+     {
+      "tipo": "dor",
+      "tipo_label": "Dor mencionada",
+      "descricao": "As senhas de administração da Odeon estão armazenadas em uma planilha.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:01:00"
+     },
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "O PIM-300 e o C-60-9 oferecem cofre de senhas, rotação automática e gravação de sessões.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:01:10"
+     },
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "A APO focará em 3 pilares: descomissionar contas privilegiadas, rotacionar senhas do Ingo-Ingles e gravar sessões FDP/SSH.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:01:30"
+     }
+    ]
+   },
+   {
+    "titulo": "Requisitos de Infraestrutura e PAM-360",
+    "inicio": "00:01:51",
+    "resumo": "Gustavo detalha os requisitos técnicos para a instalação do PAM-360.",
+    "pontos": [
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "PAM-360 possui integração para rotação de senhas em 3 cabos.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:01:51"
+     },
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "Ambiente necessário: VM Windows Server 2022, 8GB RAM, 4 vCPU, 100GB disco.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:02:00"
+     },
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Ricardo deve solicitar a infraestrutura necessária.",
+      "responsavel": "Ricardo",
+      "prazo": null,
+      "momento": "00:02:05"
+     }
+    ]
+   },
+   {
+    "titulo": "Envio de Materiais e Checklist",
+    "inicio": "00:02:13",
+    "resumo": "Definição de prazos para envio de instalação e checklist pré-instalação.",
+    "pontos": [
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Gustavo enviará o material de instalação (post-vias embutido para POS).",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:02:13"
+     },
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Gustavo enviará a lista de pré-instalação até sexta-feira.",
+      "responsavel": "Gustavo Balan",
+      "prazo": "sexta-feira",
+      "momento": "00:02:30"
+     },
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Participante solicitará algo na próxima quarta-feira.",
+      "responsavel": "Participantes",
+      "prazo": "quarta-feira",
+      "momento": "00:02:23"
+     }
+    ]
+   },
+   {
+    "titulo": "Licenciamento e Comparativo Técnico",
+    "inicio": "00:03:00",
+    "resumo": "Detalhes da proposta de licenciamento e preparação de comparativo técnico.",
+    "pontos": [
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "A proposta final utiliza licenciamento por administradores e por dispositivos.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:03:04"
+     },
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "Oferta de teste gratuita de 30 dias com sem limites de contas.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:03:00"
+     },
+     {
+      "tipo": "proximo_passo",
+      "tipo_label": "Próximo passo",
+      "descricao": "Gustavo preparará comparativo técnico M360 vs Simelada focado em custo e implantação.",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:03:10"
+     },
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Gustavo enviará o comparativo até o dia 28.",
+      "responsavel": "Gustavo Balan",
+      "prazo": "dia 28",
+      "momento": "00:03:30"
+     }
+    ]
+   },
+   {
+    "titulo": "Auditoria de Diretório Ativo",
+    "inicio": "00:03:32",
+    "resumo": "Cliente solicitou informações sobre o DIG Plus.",
+    "pontos": [
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "Cliente perguntou sobre o DIG Plus para auditoria do Active Directory.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:03:32"
+     }
+    ]
+   },
+   {
+    "titulo": "Demo AD Augie Plus",
+    "inicio": "00:03:44",
+    "resumo": "Sugestão de demo separada para AD Augie Plus para não misturar com a POC.",
+    "pontos": [
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "AD Augie Plus complementa bem a integração com AD em servidor de arquivos.",
+      "responsavel": null,
+      "prazo": null,
+      "momento": "00:03:44"
+     },
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Gustavo sugere uma demo separada para evitar misturar com a POC.",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:03:44"
+     },
+     {
+      "tipo": "decisao",
+      "tipo_label": "Decisão",
+      "descricao": "Participante confirma interesse em ver a demo do A.B.",
+      "responsavel": "Participantes",
+      "prazo": null,
+      "momento": "00:03:57"
+     }
+    ]
+   },
+   {
+    "titulo": "Agendamento da Demo",
+    "inicio": "00:04:02",
+    "resumo": "Definição da data e horário para a demonstração técnica.",
+    "pontos": [
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Gustavo enviará convite para a quinta-feira que vem às 10 horas.",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:04:02"
+     },
+     {
+      "tipo": "proximo_passo",
+      "tipo_label": "Próximo passo",
+      "descricao": "Kickoff do projeto agendado para segunda-feira, dia 3, às 14 horas.",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:04:11"
+     }
+    ]
+   },
+   {
+    "titulo": "Coordenação e Infraestrutura",
+    "inicio": "00:04:10",
+    "resumo": "Verificação de disponibilidade e contexto da infraestrutura da Odison.",
+    "pontos": [
+     {
+      "tipo": "acao",
+      "tipo_label": "Item de ação",
+      "descricao": "Participante confirmará com a equipe e avisará Gustavo quando estiver pronto.",
+      "responsavel": "Participantes",
+      "prazo": null,
+      "momento": "00:04:10"
+     },
+     {
+      "tipo": "informacao",
+      "tipo_label": "Contexto",
+      "descricao": "Gustavo menciona conhecer a infraestrutura da Odison.",
+      "responsavel": "Gustavo Balan",
+      "prazo": null,
+      "momento": "00:04:11"
+     }
+    ]
+   }
+  ],
+  "relevancia": {
+   "itens_de_acao": [
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Ricardo deve solicitar a infraestrutura necessária.",
+     "responsavel": "Ricardo",
+     "prazo": null,
+     "momento": "00:02:05",
+     "topico": "Requisitos de Infraestrutura e PAM-360"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Gustavo enviará o material de instalação (post-vias embutido para POS).",
+     "responsavel": "Gustavo Balan",
+     "prazo": null,
+     "momento": "00:02:13",
+     "topico": "Envio de Materiais e Checklist"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Gustavo enviará a lista de pré-instalação até sexta-feira.",
+     "responsavel": "Gustavo Balan",
+     "prazo": "sexta-feira",
+     "momento": "00:02:30",
+     "topico": "Envio de Materiais e Checklist"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Participante solicitará algo na próxima quarta-feira.",
+     "responsavel": "Participantes",
+     "prazo": "quarta-feira",
+     "momento": "00:02:23",
+     "topico": "Envio de Materiais e Checklist"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Gustavo enviará o comparativo até o dia 28.",
+     "responsavel": "Gustavo Balan",
+     "prazo": "dia 28",
+     "momento": "00:03:30",
+     "topico": "Licenciamento e Comparativo Técnico"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Gustavo sugere uma demo separada para evitar misturar com a POC.",
+     "responsavel": "Gustavo Balan",
+     "prazo": null,
+     "momento": "00:03:44",
+     "topico": "Demo AD Augie Plus"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Gustavo enviará convite para a quinta-feira que vem às 10 horas.",
+     "responsavel": "Gustavo Balan",
+     "prazo": null,
+     "momento": "00:04:02",
+     "topico": "Agendamento da Demo"
+    },
+    {
+     "tipo": "acao",
+     "tipo_label": "Item de ação",
+     "descricao": "Participante confirmará com a equipe e avisará Gustavo quando estiver pronto.",
+     "responsavel": "Participantes",
+     "prazo": null,
+     "momento": "00:04:10",
+     "topico": "Coordenação e Infraestrutura"
+    }
+   ],
+   "dores": [
+    {
+     "tipo": "dor",
+     "tipo_label": "Dor mencionada",
+     "descricao": "As senhas de administração da Odeon estão armazenadas em uma planilha.",
+     "responsavel": null,
+     "prazo": null,
+     "momento": "00:01:00",
+     "topico": "Alinhamento do PAM-360 na Odeon"
+    }
+   ],
+   "insights": [],
+   "proximos_passos": [
+    {
+     "tipo": "proximo_passo",
+     "tipo_label": "Próximo passo",
+     "descricao": "Gustavo preparará comparativo técnico M360 vs Simelada focado em custo e implantação.",
+     "responsavel": "Gustavo Balan",
+     "prazo": null,
+     "momento": "00:03:10",
+     "topico": "Licenciamento e Comparativo Técnico"
+    },
+    {
+     "tipo": "proximo_passo",
+     "tipo_label": "Próximo passo",
+     "descricao": "Kickoff do projeto agendado para segunda-feira, dia 3, às 14 horas.",
+     "responsavel": "Gustavo Balan",
+     "prazo": null,
+     "momento": "00:04:11",
+     "topico": "Agendamento da Demo"
+    }
+   ],
+   "decisoes": [
+    {
+     "tipo": "decisao",
+     "tipo_label": "Decisão",
+     "descricao": "Participante confirma interesse em ver a demo do A.B.",
+     "responsavel": "Participantes",
+     "prazo": null,
+     "momento": "00:03:57",
+     "topico": "Demo AD Augie Plus"
+    }
+   ],
+   "riscos_objecoes": [],
+   "perguntas_em_aberto": []
+  },
+  "relevancia_labels": {
+   "itens_de_acao": "Item de ação",
+   "dores": "Dor mencionada",
+   "insights": "Insight",
+   "proximos_passos": "Próximo passo",
+   "decisoes": "Decisão",
+   "riscos_objecoes": "Risco / objeção",
+   "perguntas_em_aberto": "Pergunta em aberto"
+  },
+  "partes": [
+   {
+    "nome": "Gustavo Balan",
+    "empresa": null,
+    "papel": null,
+    "lado": "ManageEngine",
+    "interesses": [
+     "PAM-360",
+     "Licenciamento",
+     "Comparativo Técnico"
+    ],
+    "contribuicoes": [
+     "Detalhou requisitos de infraestrutura (VM Win 2022, 8GB RAM)",
+     "Enviará checklist e material de instalação até sexta-feira",
+     "Preparará comparativo técnico M360 vs Simelada até o dia 28"
+    ],
+    "evidencia": "Usuário do CallNotes e falas técnicas",
+    "e_usuario": true
+   },
+   {
+    "nome": "Maria",
+    "empresa": "Odeon",
+    "papel": null,
+    "lado": "Cliente",
+    "interesses": [
+     "DIG Plus",
+     "Demo AD Augie Plus"
+    ],
+    "contribuicoes": [
+     "Perguntou sobre o DIG Plus para auditoria do AD",
+     "Confirmou interesse em ver a demo do AD Augie Plus",
+     "Confirmará disponibilidade da infraestrutura com a equipe"
+    ],
+    "evidencia": "Primeira fala e perguntas sobre produtos",
+    "e_usuario": false
+   },
+   {
+    "nome": "Ricardo",
+    "empresa": "Acme",
+    "papel": "Gerente de Contas",
+    "lado": "Parceiro",
+    "interesses": [
+     "Infraestrutura PAM-360"
+    ],
+    "contribuicoes": [
+     "Solicitará a infraestrutura necessária para a instalação do PAM-360"
+    ],
+    "evidencia": "Apresentação no início da conversa",
+    "e_usuario": false
+   }
+  ],
+  "falantes": {},
+  "assuntos_descartados": [
+   "Cumprimentos e saudações constantes",
+   "Conversa sobre clima em São Paulo",
+   "Conversa sobre futebol",
+   "Cumprimentos e saudações iniciais",
+   "Conversa paralela sobre clima e casa",
+   "Faz sentido. E os fideu aos fodeuxi, né? Entra.",
+   "Ah, só um minuto, deixa eu fechar a janela que tá entrando um barulho aqui.",
+   "Vou sim, vou levar as crianças para o dramado.",
+   "Pronto, vou ver. Você mais de feria sabe o que eu me lembro, né, Gustavo?",
+   "É maravilhoso, comer um fondu e por mim.",
+   "Conversa sobre clima e época do ano.",
+   "Comentários sobre dificuldades técnicas e áudio.",
+   "Conversa paralela sobre mostrar junto",
+   "Conversa paralela sobre futebol",
+   "Cumprimentos e despedidas",
+   "Conversa paralela sobre semana que vem"
+  ],
+  "estatisticas": {
+   "segmentos": 76,
+   "falas_analisadas": 76,
+   "tokens_estimados": 1539,
+   "partes_llm": 5,
+   "trechos_nao_analisados": []
+  },
+  "usuario_rotulo": "Gustavo Balan",
+  "llm_chamadas": [
+   {
+    "seconds": 20.6,
+    "prompt_chars": 1962,
+    "output_chars": 177,
+    "usage": {
+     "prompt_tokens": 1000,
+     "total_tokens": 2213,
+     "completion_tokens": 1213,
+     "prompt_tokens_details": null
+    }
+   },
+   {
+    "seconds": 47.3,
+    "prompt_chars": 2369,
+    "output_chars": 1125,
+    "usage": {
+     "prompt_tokens": 1145,
+     "total_tokens": 4513,
+     "completion_tokens": 3368,
+     "prompt_tokens_details": null
+    }
+   },
+   {
+    "seconds": 40.6,
+    "prompt_chars": 2275,
+    "output_chars": 2214,
+    "usage": {
+     "prompt_tokens": 1096,
+     "total_tokens": 3937,
+     "completion_tokens": 2841,
+     "prompt_tokens_details": null
+    }
+   },
+   {
+    "seconds": 31.1,
+    "prompt_chars": 2089,
+    "output_chars": 1762,
+    "usage": {
+     "prompt_tokens": 1008,
+     "total_tokens": 3437,
+     "completion_tokens": 2429,
+     "prompt_tokens_details": null
+    }
+   },
+   {
+    "seconds": 50.3,
+    "prompt_chars": 2622,
+    "output_chars": 2486,
+    "usage": {
+     "prompt_tokens": 1246,
+     "total_tokens": 4344,
+     "completion_tokens": 3098,
+     "prompt_tokens_details": null
+    }
+   },
+   {
+    "seconds": 52.6,
+    "prompt_chars": 5296,
+    "output_chars": 1852,
+    "usage": {
+     "prompt_tokens": 2020,
+     "total_tokens": 5329,
+     "completion_tokens": 3309,
+     "prompt_tokens_details": null
+    }
+   }
+  ]
+ }
 }
