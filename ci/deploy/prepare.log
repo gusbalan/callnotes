@@ -1,7 +1,4 @@
-::add-mask::3ba21c6bfe2904cb4ef6f7dcf530525edb8d9ebd0ec9cc72
-
-[notice] A new release of pip is available: 26.2.2 -> 26.3
-[notice] To update, run: pip install --upgrade pip
+::add-mask::65fd63c5c7a0034d4b37e2b9e91cc860d418f8920a6b4c6c
 93M	appsail/callnotes-worker/deps
 
-added 73 packages in 665ms
+added 73 packages in 385ms
