@@ -153,3 +153,16 @@ def test_forwarded_headers_restaura_credenciais():
     h = forwarded_headers(items)
     assert h == {"x-zc-admin-cred-token": "tok", "x-zc-admin-cred-type": "token"}
     assert forwarded_headers([("X-ZC-ProjectId", "1")]) == {"x-zc-projectid": "1"}
+
+
+def test_trecho_minimo_que_sempre_falha_fica_de_fora():
+    class Bad(FakeLLM):
+        def chat_json(self, system, user, **kw):
+            if "Extraia" in user and "PROBLEMA" in user:
+                raise RuntimeError("timeout")
+            return super().chat_json(system, user, **kw)
+    llm = Bad()
+    segs = [{"start": 0, "end": 5, "channel": "system", "text": "PROBLEMA " * 30},
+            {"start": 600, "end": 605, "channel": "system", "text": "licenciamento " * 400}]
+    out = an.analyze(llm, segs, {}, "Gustavo")
+    assert out["topicos"] and out["estatisticas"]["trechos_nao_analisados"]

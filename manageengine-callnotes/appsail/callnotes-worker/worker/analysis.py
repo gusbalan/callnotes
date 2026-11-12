@@ -347,18 +347,25 @@ def dedupe(items: list[str]) -> list[str]:
 
 
 # --------------------------------------------------------------- orquestração
-def _topics_resilient(llm, sys: str, part: str, meta: dict, where: tuple[int, int]) -> list[dict]:
-    """Extrai tópicos de um trecho; se o LLM falhar (tempo esgotado), divide o trecho ao meio."""
+def _topics_resilient(llm, sys: str, part: str, meta: dict, where: tuple[int, int],
+                      skipped: list[str]) -> list[dict]:
+    """Extrai tópicos de um trecho. Se o LLM estourar o tempo, divide o trecho ao meio; um trecho
+    mínimo que ainda falhar é tentado mais uma vez e, se falhar de novo, fica de fora (registrado)."""
     try:
         return [llm.chat_json(sys, topics_prompt(part, meta, where), retries=2)]
     except Exception:
         part_lines = part.splitlines()
         tokens = len(part) / CHARS_PER_TOKEN
         if tokens < MIN_PART_TOKENS * 2 or len(part_lines) < 2:
-            raise
+            try:
+                return [llm.chat_json(sys, topics_prompt(part, meta, where), retries=1)]
+            except Exception:  # noqa: BLE001
+                skipped.append(part_lines[0][:12] if part_lines else "?")
+                return []
         half = len(part_lines) // 2
-        return (_topics_resilient(llm, sys, "\n".join(part_lines[:half]), meta, where)
-                + _topics_resilient(llm, sys, "\n".join(part_lines[half:]), meta, where))
+        return (_topics_resilient(llm, sys, "\n".join(part_lines[:half]), meta, where, skipped)
+                + _topics_resilient(llm, sys, "\n".join(part_lines[half:]), meta, where, skipped))
+
 
 def analyze(llm, segments: list[dict], meta: dict, user_label: str,
             progress: Callable[[str], None] = lambda _m: None) -> dict:
@@ -372,19 +379,25 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
 
     parts = split_parts(lines, PART_TOKENS)
     partials: list[dict] = []
+    skipped: list[str] = []
     for i, part in enumerate(parts, 1):
         progress(f"Analisando a conversa ({i}/{len(parts)})" if len(parts) > 1 else "Analisando a conversa")
-        partials.extend(_topics_resilient(llm, sys, part, meta, (i, len(parts))))
+        partials.extend(_topics_resilient(llm, sys, part, meta, (i, len(parts)), skipped))
+    if not partials:
+        raise RuntimeError("O modelo de IA não respondeu a tempo para nenhum trecho da conversa.")
 
     topics = merge_topics([t for p in partials for t in clean_topics(p.get("topicos"))])
     discarded = dedupe([d for p in partials for d in p.get("assuntos_descartados") or [] if _clean(d)])
 
     progress("Identificando as partes envolvidas")
     intro = "\n".join(split_parts(lines, 450)[0].splitlines()[:40])
-    try:
-        head = llm.chat_json(sys, head_prompt(topics, intro, meta), retries=1)
-    except Exception:  # noqa: BLE001 — sem cabeçalho, segue com título e visão geral derivados
-        head = {}
+    head = {}
+    for _ in range(2):
+        try:
+            head = llm.chat_json(sys, head_prompt(topics, intro, meta), retries=1)
+            break
+        except Exception:  # noqa: BLE001 — sem cabeçalho, segue com título e visão geral derivados
+            continue
     parties = clean_parties(head.get("partes"), user_label)
 
     # quem disse cada fala do canal "Participantes"
@@ -417,5 +430,6 @@ def analyze(llm, segments: list[dict], meta: dict, user_label: str,
         "falantes": {str(k): v for k, v in speaker_map.items()},
         "assuntos_descartados": discarded,
         "estatisticas": {"segmentos": len(segments), "falas_analisadas": len(lines),
-                         "tokens_estimados": int(total_tokens), "partes_llm": len(partials)},
+                         "tokens_estimados": int(total_tokens), "partes_llm": len(partials),
+                         "trechos_nao_analisados": skipped},
     }
