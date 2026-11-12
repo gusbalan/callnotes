@@ -166,3 +166,13 @@ def test_trecho_minimo_que_sempre_falha_fica_de_fora():
             {"start": 600, "end": 605, "channel": "system", "text": "licenciamento " * 400}]
     out = an.analyze(llm, segs, {}, "Gustavo")
     assert out["topicos"] and out["estatisticas"]["trechos_nao_analisados"]
+
+
+def test_filtros_de_alucinacao():
+    from worker.transcribe import drop_repeats, _segment_rms
+    assert is_hallucination("[Som de futebol]") and is_hallucination("(música)")
+    assert not is_hallucination("Vamos falar do [PAM360] amanhã")
+    segs = [Segment(i, i + 1, "system", "Eu vou te dar um abraço.") for i in range(5)] + [Segment(6, 7, "system", "Oi")]
+    assert [s.text for s in drop_repeats(segs)] == ["Eu vou te dar um abraço.", "Oi"]
+    audio = np.zeros(32000, np.float32); audio[16000:] = 0.2
+    assert _segment_rms(audio, 0, 1) == 0.0 and _segment_rms(audio, 1, 2) > 0.1

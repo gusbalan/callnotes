@@ -60,9 +60,34 @@ def is_silent(audio: np.ndarray, threshold: float = 0.004) -> bool:
     return len(audio) == 0 or float(np.sqrt(np.mean(audio ** 2))) < threshold
 
 
+SILENCE_RMS = 0.002   # frase "ouvida" num trecho com energia abaixo disso é alucinação
+
+
 def is_hallucination(text: str) -> bool:
-    t = text.lower()
+    t = text.lower().strip()
+    if re.fullmatch(r"[\[\(].*[\]\)]\.?", t):      # "[Som de futebol]", "(música)"
+        return True
     return any(h in t for h in HALLUCINATIONS) or not re.search(r"\w", t)
+
+
+def _segment_rms(audio: np.ndarray, t0: float, t1: float, rate: int = 16000) -> float:
+    a = audio[max(0, int(t0 * rate)):max(int(t0 * rate) + 1, int(t1 * rate))]
+    return float(np.sqrt(np.mean(np.square(a)))) if a.size else 0.0
+
+
+def drop_repeats(segments: list["Segment"], max_repeat: int = 2) -> list["Segment"]:
+    """O Whisper às vezes repete a mesma frase em sequência (ex.: em trechos quase silenciosos)."""
+    out: list[Segment] = []
+    run = 0
+    for s in segments:
+        if out and _norm(out[-1].text) == _norm(s.text):
+            run += 1
+            if run >= max_repeat - 1:
+                continue
+        else:
+            run = 0
+        out.append(s)
+    return out
 
 
 def _norm(text: str) -> str:
@@ -128,6 +153,9 @@ class Transcriber:
             text = (s.text or "").strip()
             if not text or is_hallucination(text):
                 continue
-            # t0/t1 do whisper.cpp vêm em centésimos de segundo
-            out.append(Segment(offset + s.t0 / 100.0, offset + s.t1 / 100.0, channel, text))
-        return out
+            t0, t1 = s.t0 / 100.0, s.t1 / 100.0   # whisper.cpp: centésimos de segundo
+            # frase "ouvida" num trecho praticamente mudo = alucinação
+            if _segment_rms(audio, t0, t1) < SILENCE_RMS:
+                continue
+            out.append(Segment(offset + t0, offset + t1, channel, text))
+        return drop_repeats(out)
