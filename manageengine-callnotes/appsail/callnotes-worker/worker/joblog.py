@@ -45,8 +45,9 @@ class JobLog:
         if details is not None:
             entry["details"] = details
         self.entries.append(entry)
+        extra = "" if details is None or level == "info" else " " + json.dumps(details, ensure_ascii=False, default=str)[:2000]
         getattr(log, "error" if level == "error" else level if level == "warning" else "info")(
-            "[%s %s] %s", self.conv_id, self.job_id, message)
+            "[%s %s] %s%s", self.conv_id, self.job_id, message, extra)
 
     def info(self, message: str, details=None) -> None:
         self._push("info", message, details)
