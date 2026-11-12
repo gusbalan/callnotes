@@ -100,6 +100,9 @@ def test_llm_response_parsing():
     assert _extract_text({"choices": [{"message": {"content": "ok"}}]}) == "ok"
     assert _extract_text({"status": "success", "result": [{"content": "ok2"}]}) == "ok2"
     assert _extract_text({"data": {"result": [{"content": "ok3"}]}}) == "ok3"
+    sample = {"data": [{"data": "<think>x</think>{\"titulo\": \"T\"}"}], "usage": {"prompt_tokens": 11},
+              "model": "crm-di-glm47b_30b_it"}                      # resposta real do console
+    assert parse_json(_strip_reasoning(_extract_text(sample))) == {"titulo": "T"}
 
 
 def _wav(samples: np.ndarray, rate: int, channels: int = 1) -> bytes:

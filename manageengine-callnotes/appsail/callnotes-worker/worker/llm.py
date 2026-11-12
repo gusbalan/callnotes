@@ -1,10 +1,15 @@
 """Cliente do LLM do Catalyst QuickML (LLM Serving, ex.: GLM-4.7-Flash).
 
 Configuração (variáveis de ambiente do AppSail):
-  QUICKML_LLM_URL   URL do endpoint mostrada em QuickML > LLM Serving > endpoint > API
-  QUICKML_LLM_KEY   chave do endpoint (quando o console pedir X-QUICKML-ENDPOINT-KEY)
+  QUICKML_LLM_URL   Endpoint URL (QuickML > Endpoints > endpoint > Overview > Connection Details)
+  QUICKML_LLM_KEY   x-quickml-endpoint-key (mesma tela, "Required Headers")
   CATALYST_ORG_ID   ID da organização (cabeçalho CATALYST-ORG)
-  LLM_BODY_STYLE    "chat" (messages, padrão) | "prompt" ({"prompt": ...}) | "predict" ({"data": {...}})
+  CATALYST_ENV      ambiente do projeto (cabeçalho Environment), padrão Development
+  LLM_BODY_STYLE    "prompt" ({"prompt": ...}, formato do LLM Serving — padrão) | "chat" (messages)
+
+Contrato do endpoint (console do Catalyst):
+  POST <url>  {"prompt": "..."}  ->  {"data": [{"data": "<resposta>"}], "usage": {...}, "model": "..."}
+Temperatura, máximo de tokens e instruções ficam na configuração salva do endpoint.
 
 A autenticação usa o token de administrador do projeto que o SDK recebe.
 """
@@ -24,7 +29,8 @@ log = logging.getLogger(__name__)
 LLM_URL = os.environ.get("QUICKML_LLM_URL", "").strip()
 LLM_KEY = os.environ.get("QUICKML_LLM_KEY", "").strip()
 ORG_ID = os.environ.get("CATALYST_ORG_ID", "").strip()
-BODY_STYLE = os.environ.get("LLM_BODY_STYLE", "chat").strip().lower()
+CATALYST_ENV = os.environ.get("CATALYST_ENV", "Development").strip()
+BODY_STYLE = os.environ.get("LLM_BODY_STYLE", "prompt").strip().lower()
 MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "4096"))
 
 
@@ -42,6 +48,13 @@ def _extract_text(data) -> str:
         return data
     if not isinstance(data, dict):
         return json.dumps(data, ensure_ascii=False)
+    items = data.get("data")
+    if isinstance(items, list) and items:          # formato do LLM Serving do QuickML
+        first = items[0]
+        if isinstance(first, dict) and isinstance(first.get("data"), str):
+            return first["data"]
+        if isinstance(first, str):
+            return first
     for container in (data, data.get("data") if isinstance(data.get("data"), dict) else None):
         if not container:
             continue
@@ -71,9 +84,7 @@ class LLMClient:
 
     def _body(self, system: str, user: str, max_tokens: int, temperature: float) -> dict:
         if BODY_STYLE == "prompt":
-            return {"prompt": f"{system}\n\n{user}", "max_tokens": max_tokens, "temperature": temperature}
-        if BODY_STYLE == "predict":
-            return {"data": {"prompt": f"{system}\n\n{user}"}}
+            return {"prompt": f"{system}\n\n{user}"}
         return {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "max_tokens": max_tokens, "temperature": temperature}
 
@@ -84,6 +95,8 @@ class LLMClient:
             headers["X-QUICKML-ENDPOINT-KEY"] = LLM_KEY
         if ORG_ID:
             headers["CATALYST-ORG"] = ORG_ID
+        if CATALYST_ENV:
+            headers["Environment"] = CATALYST_ENV
         body = self._body(system, user, max_tokens, temperature)
         last: Exception | None = None
         for attempt in range(retries + 1):
@@ -92,9 +105,11 @@ class LLMClient:
                 resp = self.http.request("POST", url=LLM_URL, user=CredentialUser.ADMIN,
                                          catalyst_service=None, external=True, json=body,
                                          headers=dict(headers), timeout=300)
-                text = _strip_reasoning(_extract_text(resp.response_json))
+                payload = resp.response_json
+                text = _strip_reasoning(_extract_text(payload))
+                usage = payload.get("usage") if isinstance(payload, dict) else None
                 self.calls.append({"seconds": round(time.monotonic() - t0, 1), "prompt_chars": len(user),
-                                   "output_chars": len(text)})
+                                   "output_chars": len(text), "usage": usage})
                 return text
             except Exception as e:  # noqa: BLE001
                 last = e

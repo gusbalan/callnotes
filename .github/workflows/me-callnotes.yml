@@ -3,8 +3,8 @@
 # Actions > "ManageEngine CallNotes" > Run workflow.
 # Segredos do repositório (Settings > Secrets and variables > Actions):
 #   CATALYST_TOKEN    token da CLI (catalyst token:generate)             — obrigatório para deploy
-#   QUICKML_LLM_URL   URL do endpoint de LLM do QuickML (LLM Serving)    — obrigatório para a análise
-#   QUICKML_LLM_KEY   chave do endpoint, se o console mostrar uma        — opcional
+#   QUICKML_LLM_KEY   x-quickml-endpoint-key do endpoint de LLM          — obrigatório para a análise
+#   QUICKML_LLM_URL   só se mudar o endpoint (o padrão está no app-config.json do worker)
 # O relatório de cada execução (logs do deploy, health checks, autoteste do agente)
 # vai para o branch `me-ci-report`, sem nenhum segredo.
 name: ManageEngine CallNotes
@@ -27,7 +27,7 @@ on:
       llm_body_style:
         description: "Formato do corpo do LLM (chat | prompt | predict)"
         type: string
-        default: "chat"
+        default: "prompt"
 
 permissions:
   contents: write
@@ -76,7 +76,7 @@ jobs:
           LLM_BODY_STYLE: ${{ inputs.llm_body_style }}
         run: |
           if [ -z "$CATALYST_TOKEN" ]; then echo "::error::Segredo CATALYST_TOKEN não configurado"; exit 1; fi
-          [ -z "$QUICKML_LLM_URL" ] && echo "::warning::QUICKML_LLM_URL não configurada: a transcrição funciona, a análise da IA não"
+          [ -z "$QUICKML_LLM_KEY" ] && echo "::warning::QUICKML_LLM_KEY não configurada: a transcrição funciona, a análise da IA não"
           WORKER_SECRET=$(openssl rand -hex 24); echo "::add-mask::$WORKER_SECRET"
           echo "WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
           npm install -g zcatalyst-cli@1.29.1 --silent
@@ -85,9 +85,10 @@ jobs:
           p = "appsail/callnotes-worker/app-config.json"
           d = json.load(open(p))
           env = d["env_variables"]
-          env["QUICKML_LLM_URL"] = os.environ.get("QUICKML_LLM_URL", "")
+          if os.environ.get("QUICKML_LLM_URL"):
+              env["QUICKML_LLM_URL"] = os.environ["QUICKML_LLM_URL"]
           env["QUICKML_LLM_KEY"] = os.environ.get("QUICKML_LLM_KEY", "")
-          env["LLM_BODY_STYLE"] = os.environ.get("LLM_BODY_STYLE") or "chat"
+          env["LLM_BODY_STYLE"] = os.environ.get("LLM_BODY_STYLE") or "prompt"
           env["WORKER_SECRET"] = os.environ["WORKER_SECRET"]
           json.dump(d, open(p, "w"), indent=2)
           EOF
