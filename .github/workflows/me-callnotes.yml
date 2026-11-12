@@ -34,7 +34,9 @@ permissions:
 
 env:
   APP_DIR: manageengine-callnotes
-  CATALYST_ORG: "60095414362"
+  CATALYST_ORG: "60095414362"              # a CLI em modo CI lê org e projeto destas variáveis
+  CATALYST_PROJECT_ID: "102083000000013028"
+  CATALYST_ACTIVE_DC: "in"
   PROJECT_DOMAIN: "https://project-rainfall-60095414362.development.catalystserverless.in"
 
 jobs:
@@ -43,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - name: Testes
@@ -62,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "24" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
 
