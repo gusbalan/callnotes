@@ -14,7 +14,7 @@ const express = require('express');
 const catalyst = require('zcatalyst-sdk-node');
 const { RequestLogger, writeExternalLog, APP_VERSION } = require('./lib/logger');
 const store = require('./lib/store');
-const { triggerWorker } = require('./lib/worker');
+const { triggerWorker, pingWorker } = require('./lib/worker');
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
@@ -123,8 +123,11 @@ app.delete('/agent-keys/:keyId', auth({ allowAgent: false }), wrap(async (req, r
 }));
 
 // --- conversas
+const PENDING = new Set(['transcribing', 'analyzing']);
+
 app.get('/conversations', auth(), wrap(async (req, res) => {
   const list = await store.listConversations(req.catalyst, req.user.id);
+  if (list.some((c) => PENDING.has(c.status))) await pingWorker();
   res.json({ conversations: list.map(publicConv) });
 }));
 
@@ -143,6 +146,7 @@ app.post('/conversations', auth(), wrap(async (req, res) => {
 
 app.get('/conversations/:id', auth(), wrap(async (req, res) => {
   const conv = await loadConv(req);
+  if (PENDING.has(conv.status)) await pingWorker();
   const [segments, analysis] = await Promise.all([
     store.loadTranscript(req.catalyst, conv), store.loadAnalysis(req.catalyst, conv),
   ]);
@@ -215,6 +219,24 @@ app.post('/conversations/:id/reprocess', auth({ allowAgent: false }), wrap(async
   await store.updateConversation(req.catalyst, conv.ROWID, { status: 'transcribing', stage: 'Reprocessando', error: null });
   await triggerWorker(req, { action: 'finalize', conv, force: true });
   res.json({ ok: true });
+}));
+
+// --- mantém o worker acordado e retoma processamentos perdidos (chamado pelo cron a cada minuto)
+app.get('/keepalive', wrap(async (req, res) => {
+  const pending = await store.listPending(req.catalyst);
+  if (!pending.length) return res.json({ pending: 0 });
+  const worker = await pingWorker(8000);
+  let resumed = 0;
+  // worker ocioso com conversa pendente = o job se perdeu (instância reiniciada): aciona de novo
+  if (worker && !worker.current && !worker.queue) {
+    req.log.important = true;
+    req.log.setEvent('keepalive_resume');
+    for (const conv of pending) {
+      req.log.warn('Retomando processamento de conversa pendente', { conv_id: conv.conv_id, status: conv.status });
+      if (await triggerWorker(req, { action: 'finalize', conv, force: false })) resumed += 1;
+    }
+  }
+  res.json({ pending: pending.length, worker: worker ? 'ok' : 'sem resposta', resumed });
 }));
 
 // --- diagnóstico: mede a latência do LLM no worker (resultado nos logs do AppSail e do Stratus)

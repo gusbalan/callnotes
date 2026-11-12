@@ -39,6 +39,11 @@ async function listConversations(app, ownerId, { limit = 200 } = {}) {
   return rows(res, T_CONV);
 }
 
+async function listPending(app) {
+  const res = await zcql(app, `SELECT * FROM ${T_CONV} WHERE status = 'transcribing' OR status = 'analyzing' LIMIT 0, 50`);
+  return (res || []).map((r) => r[T_CONV] || r);
+}
+
 async function getConversation(app, ownerId, convId) {
   const res = await zcql(app, `SELECT * FROM ${T_CONV} WHERE conv_id = '${q(convId)}' AND owner_id = '${q(ownerId)}'`);
   return rows(res, T_CONV)[0] || null;
@@ -161,7 +166,7 @@ async function findAgentKey(app, plainKey) {
 
 module.exports = {
   DATA_BUCKET, catalystDate, sha256,
-  listConversations, getConversation, createConversation, updateConversation, deleteConversation,
+  listConversations, listPending, getConversation, createConversation, updateConversation, deleteConversation,
   putAudio, getJson, listKeys, loadTranscript, loadAnalysis,
   createAgentKey, listAgentKeys, revokeAgentKey, findAgentKey,
 };

@@ -9,6 +9,7 @@ import hmac
 import logging
 import os
 import threading
+import time
 
 from flask import Flask, jsonify, request
 
@@ -33,6 +34,25 @@ def _safe_warm() -> None:
     except Exception:  # noqa: BLE001
         log.exception("Falha ao carregar o Whisper")
 
+
+def _self_keepalive() -> None:
+    """O AppSail congela/recicla a instância minutos depois da última requisição recebida,
+    mesmo com um job em andamento. Enquanto houver trabalho, o worker chama a própria URL
+    pública (passa pelo gateway e conta como requisição)."""
+    import urllib.request
+    url = os.environ.get("WORKER_PUBLIC_URL", "").rstrip("/")
+    if not url:
+        return
+    while True:
+        time.sleep(30)
+        if jobs.current or jobs.q.qsize():
+            try:
+                urllib.request.urlopen(f"{url}/health", timeout=10).read()
+            except Exception:  # noqa: BLE001
+                log.warning("Keepalive do worker falhou", exc_info=True)
+
+
+threading.Thread(target=_self_keepalive, name="keepalive", daemon=True).start()
 
 # Carrega o Whisper em segundo plano ao subir, para o 1º bloco não esperar o download.
 if os.environ.get("WARM_WHISPER", "true").lower() == "true":

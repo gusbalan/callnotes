@@ -58,4 +58,24 @@ async function triggerWorker(req, { action, conv, seq, channels, force }) {
   }
 }
 
-module.exports = { triggerWorker, catalystHeaders, FORWARD_PREFIX };
+/**
+ * O AppSail congela a instância quando ela não recebe requisições, mesmo com
+ * trabalho em andamento numa thread. Enquanto houver conversa em processamento,
+ * a API "cutuca" o worker (GET /health) a cada consulta e a cada minuto (cron).
+ * Devolve o estado do worker, ou null se não respondeu.
+ */
+async function pingWorker(timeoutMs = 4000) {
+  if (!WORKER_URL) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(`${WORKER_URL}/health`, { signal: controller.signal });
+    return resp.ok ? await resp.json() : null;
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { triggerWorker, pingWorker, catalystHeaders, FORWARD_PREFIX };

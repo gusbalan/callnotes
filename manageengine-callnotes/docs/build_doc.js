@@ -255,7 +255,7 @@ children.push(
   step(u1, 'Acompanhe a transcrição ao vivo e, ao encerrar, veja os Tópicos de relevância e as Partes envolvidas.'),
   H2('Com o agente Windows'),
   step(u2, 'Na interface web, abra "Agente Windows", gere uma chave e copie.'),
-  step(u2, 'Baixe e instale o agente (ManageEngine-CallNotes-Agent-Setup-0.1.0.exe). Na primeira execução, cole a chave.'),
+  step(u2, 'Baixe e instale o agente (ManageEngine-CallNotes-Agent-Setup-0.1.0.exe, publicado como Release no repositório gusbalan/callnotes; o link está na própria interface). Na primeira execução, cole a chave.'),
   step(u2, 'Quando uma reunião começar, o popup "Reunião iniciada" aparece no canto superior direito: clique em Iniciar transcrição. Para terminar, clique em Encerrar.'),
 );
 
@@ -287,7 +287,6 @@ children.push(
 // 9. Pontos em aberto
 children.push(
   H1('9. Pontos em aberto e próximos passos'),
-  bullet(['b', 'Hospedagem do instalador do agente: '], 'hoje está numa Release do GitHub. A proposta é movê-lo para o Stratus do Catalyst e apagar a Release — aguarda sua confirmação.'),
   bullet(['b', 'Disco do AppSail: '], 'o padrão é 256 MB; o modelo Whisper ocupa cerca de 190 MB. Para calls longas ou um modelo maior, aumentar o disco em AppSail > callnotes-worker > Configuration.'),
   bullet(['b', 'Velocidade da transcrição: '], 'cada bloco de 30 s leva cerca de 20 a 30 s no AppSail (CPU, 2 GB), praticamente em tempo real. Em calls longas com fala contínua nos dois canais, a transcrição pode ficar alguns minutos atrás da call.'),
   bullet(['b', 'Fila do worker em memória: '], 'se a instância reiniciar no meio de uma call, os blocos ficam guardados no Stratus e podem ser processados de novo pelo botão de reprocessar.'),

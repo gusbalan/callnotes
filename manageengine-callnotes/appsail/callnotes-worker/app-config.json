@@ -14,6 +14,7 @@
     "LLM_ENDPOINT_KEY": "__QUICKML_LLM_KEY__",
     "LLM_BODY_STYLE": "prompt",
     "WORKER_SECRET": "__WORKER_SECRET__",
-    "LLM_ENVIRONMENT": "Development"
+    "LLM_ENVIRONMENT": "Development",
+    "WORKER_PUBLIC_URL": "https://callnotes-worker-50047535084.development.catalystappsail.in"
   }
 }
