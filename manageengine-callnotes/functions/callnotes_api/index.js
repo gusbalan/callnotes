@@ -217,6 +217,15 @@ app.post('/conversations/:id/reprocess', auth({ allowAgent: false }), wrap(async
   res.json({ ok: true });
 }));
 
+// --- diagnóstico: mede a latência do LLM no worker (resultado nos logs do AppSail e do Stratus)
+app.post('/diag/llm', auth(), wrap(async (req, res) => {
+  req.log.setEvent('diag_llm');
+  req.log.important = true;
+  const ok = await triggerWorker(req, { action: 'diag_llm',
+    conv: { conv_id: '_diag', owner_id: req.user.id, owner_email: req.user.email, chunks: 0 } });
+  res.status(ok ? 202 : 502).json({ ok });
+}));
+
 // --- logs vindos do navegador e do agente
 app.post('/logs', auth(), wrap(async (req, res) => {
   const b = req.body || {};

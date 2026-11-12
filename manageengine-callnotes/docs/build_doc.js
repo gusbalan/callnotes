@@ -150,7 +150,7 @@ children.push(
   step(s1, 'Ativação da autenticação hospedada (Hosted Authentication) para o login dos usuários do projeto.'),
   H2('3.2 IA no Catalyst'),
   step(s2, 'Criação do endpoint de LLM Serving no QuickML (', ['code', 'glm-flash-47'], ', modelo GLM-4.7-Flash). A chave do endpoint ficou no secret ', ['code', 'QUICKML_LLM_KEY'], ' do repositório e é injetada no worker durante o deploy.'),
-  step(s2, 'Desenvolvimento do worker em Python (AppSail ', ['code', 'callnotes-worker'], '): Flask + waitress, fila de jobs, Whisper ', ['code', 'small-q5_1'], ' via whisper.cpp (baixado no primeiro uso para ', ['code', '/tmp/callnotes-models'], '), mescla dos canais com remoção de eco, filtro de alucinação, e análise em português com map-reduce para calls longas.'),
+  step(s2, 'Desenvolvimento do worker em Python (AppSail ', ['code', 'callnotes-worker'], '): Flask + waitress, fila de jobs, Whisper ', ['code', 'small-q5_1'], ' via whisper.cpp (baixado no primeiro uso para ', ['code', '/tmp/callnotes-models'], '), mescla dos canais com remoção de eco, filtro de alucinação, e análise em português feita em trechos curtos da transcrição.'),
   step(s2, 'Prompts da análise: tipos de ponto (ação, dor, insight, próximo passo, decisão, risco, pergunta, informação), grupos de relevância derivados por código, partes envolvidas com lado (ManageEngine, Parceiro, Cliente, Outro) e atribuição de falantes.'),
   H2('3.3 API'),
   step(s3, 'Função Advanced I/O ', ['code', 'callnotes_api'], ' (Node.js 20, Express) com as rotas de conversas, blocos de áudio, finalização, reprocessamento, chaves do agente e logs.'),
@@ -166,7 +166,7 @@ children.push(
   step(s5, 'Captura do microfone e do áudio do sistema, blocos de 30 s em WAV 16 kHz mono, fila de envio persistente (se a internet cair, envia depois).'),
   H2('3.6 Publicação e testes'),
   step(s6, 'Workflow de deploy no GitHub Actions (', ['code', '.github/workflows/me-callnotes.yml'], '), porque o ambiente onde eu trabalho não alcança o Catalyst diretamente. Ele roda os testes, publica worker, função e interface com a CLI do Catalyst (token no secret ', ['code', 'CATALYST_TOKEN'], ') e confere a saúde de cada parte.'),
-  step(s6, 'Testes automatizados: API (Node, 5 testes) e worker/agente (Python, 11 testes).'),
+  step(s6, 'Testes automatizados: API (Node, 5 testes) e worker/agente (Python, 12 testes).'),
   step(s6, 'Teste ponta a ponta: fala sintetizada em português simulando uma call, enviada como o agente faria, até a conversa ficar pronta com a análise.'),
 );
 
@@ -181,6 +181,7 @@ children.push(
     ['Variáveis de ambiente com prefixo reservado', 'Variáveis do worker renomeadas para LLM_*.'],
     ['Formato da API do LLM Serving não documentado', 'Ajustado ao formato mostrado no console: corpo {"prompt"} e resposta em data[0].data.'],
     ['Worker recebia os blocos mas não processava ("Admin credential type is unknown")', 'O gateway do AppSail reescreve os cabeçalhos x-zc-* vindos de fora. A API passou a repassar as credenciais com prefixo próprio (x-cn-fwd-*) e o worker restaura os nomes.'],
+    ['LLM Serving encerra chamadas longas em cerca de 60 s (HTTP 500)', 'A análise passou a ser feita em trechos curtos com saída limitada; se um trecho ainda falhar, ele é dividido ao meio e tentado de novo. Título, visão geral e partes envolvidas saem de uma chamada final, menor.'],
   ]),
   gap(),
 );
@@ -271,7 +272,7 @@ children.push(
   H1('8. Validação'),
   table([3600, 6038], ['Verificação', 'Resultado'], [
     ['Testes da API (Node)', '5 de 5 aprovados'],
-    ['Testes do worker e do agente (Python)', '11 de 11 aprovados'],
+    ['Testes do worker e do agente (Python)', '12 de 12 aprovados'],
     ['Saúde da API (/server/callnotes_api/health)', 'ok'],
     ['Interface web (/app/index.html)', 'HTTP 200'],
     ['Saúde do worker (/health)', 'ok, Whisper carregado, LLM configurado'],
@@ -288,6 +289,7 @@ children.push(
   H1('9. Pontos em aberto e próximos passos'),
   bullet(['b', 'Hospedagem do instalador do agente: '], 'hoje está numa Release do GitHub. A proposta é movê-lo para o Stratus do Catalyst e apagar a Release — aguarda sua confirmação.'),
   bullet(['b', 'Disco do AppSail: '], 'o padrão é 256 MB; o modelo Whisper ocupa cerca de 190 MB. Para calls longas ou um modelo maior, aumentar o disco em AppSail > callnotes-worker > Configuration.'),
+  bullet(['b', 'Velocidade da transcrição: '], 'cada bloco de 30 s leva cerca de 20 a 30 s no AppSail (CPU, 2 GB), praticamente em tempo real. Em calls longas com fala contínua nos dois canais, a transcrição pode ficar alguns minutos atrás da call.'),
   bullet(['b', 'Fila do worker em memória: '], 'se a instância reiniciar no meio de uma call, os blocos ficam guardados no Stratus e podem ser processados de novo pelo botão de reprocessar.'),
   bullet(['b', 'Ambiente de produção: '], 'a v0.1 está em Development. Para uso pela equipe, promover para Production no console.'),
   bullet(['b', 'Diarização por voz: '], 'hoje os participantes remotos são identificados pelo contexto da fala; separar por voz é o próximo passo de qualidade.'),

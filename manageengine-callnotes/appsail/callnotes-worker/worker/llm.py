@@ -116,7 +116,8 @@ class LLMClient:
                 if self.joblog:
                     self.joblog.warn(f"Chamada ao LLM falhou (tentativa {attempt + 1})",
                                      {"error": str(e)[:1500], "style": BODY_STYLE})
-                time.sleep(3 * (attempt + 1))
+                if attempt < retries:
+                    time.sleep(3 * (attempt + 1))
         raise LLMError(f"LLM indisponível após {retries + 1} tentativas: {last}")
 
     def chat_json(self, system: str, user: str, **kw) -> dict | list:

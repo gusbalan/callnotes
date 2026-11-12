@@ -51,7 +51,7 @@ def submit_job():
     if not WORKER_SECRET or not hmac.compare_digest(request.headers.get("X-Worker-Secret", ""), WORKER_SECRET):
         return jsonify({"error": "unauthorized"}), 401
     body = request.get_json(silent=True) or {}
-    if body.get("action") not in ("chunk", "finalize") or not body.get("conv_id") or not body.get("owner_id"):
+    if body.get("action") not in ("chunk", "finalize", "diag_llm") or not body.get("conv_id") or not body.get("owner_id"):
         return jsonify({"error": "invalid job"}), 400
     headers = forwarded_headers(request.headers.items())
     if not headers.get("x-zc-admin-cred-token"):

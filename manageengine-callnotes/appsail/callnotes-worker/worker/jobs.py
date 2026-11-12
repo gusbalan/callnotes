@@ -75,6 +75,9 @@ class JobQueue:
         app = None
         try:
             app = init_app(job["headers"])
+            if job["action"] == "diag_llm":
+                self._diag_llm(app, jl)
+                return
             store = Store(app)
             conv = store.conversation(job["conv_id"], job["owner_id"])
             if not conv:
@@ -99,6 +102,25 @@ class JobQueue:
             # blocos sem erro não geram arquivo de log (seriam centenas por call)
             if jl.has_error or job["action"] != "chunk":
                 jl.flush(app, {"worker_status": self.status()})
+
+    def _diag_llm(self, app, jl: JobLog) -> None:
+        """Mede a latência do LLM Serving com prompts de tamanhos crescentes."""
+        llm = LLMClient(app, jl)
+        sample = ("[00:01:10] Participantes: A Horizonte tem 300 contas privilegiadas e as senhas ficam numa "
+                  "planilha compartilhada; queremos rotação automática e gravação de sessão.\n") * 40
+        tests = [("mínimo", "Responda apenas: ok", ""),
+                 ("json curto", an.system_prompt("Gustavo"), 'Responda com {"ok": true}.'),
+                 ("trecho ~300 tokens", an.system_prompt("Gustavo"), an.topics_prompt(sample[:1000], {})),
+                 ("trecho ~1200 tokens", an.system_prompt("Gustavo"), an.topics_prompt(sample[:4300], {}))]
+        for name, system, user in tests:
+            t0 = time.monotonic()
+            try:
+                text = llm.chat(system, user, retries=0)
+                jl.warn(f"Diagnóstico LLM [{name}]: ok em {time.monotonic() - t0:.1f} s",
+                        {"chars_entrada": len(system) + len(user), "chars_saida": len(text), "inicio": text[:300],
+                         "usage": llm.calls[-1].get("usage") if llm.calls else None})
+            except Exception as e:  # noqa: BLE001
+                jl.warn(f"Diagnóstico LLM [{name}]: falhou em {time.monotonic() - t0:.1f} s", {"erro": str(e)[:500]})
 
     def _transcribe_seq(self, store: Store, conv: dict, seq: int, channels: list[str], jl: JobLog) -> bool:
         prefix = f"{conv['owner_id']}/{conv['conv_id']}"
