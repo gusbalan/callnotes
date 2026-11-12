@@ -1,31 +1,31 @@
-[20:07:00] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
-[20:07:00] audio gerado {"segundos": 289.3, "falas": 39}
-[20:07:01] conversa criada {"id": "mwdzbcha-114b6124"}
-[20:07:03] bloco 0 mic {"status": 202}
-[20:07:04] bloco 0 system {"status": 202}
-[20:07:15] bloco 1 mic {"status": 202}
-[20:07:27] bloco 1 system {"status": 202}
-[20:07:36] bloco 2 mic {"status": 202}
-[20:07:47] bloco 2 system {"status": 202}
-[20:07:59] bloco 3 mic {"status": 202}
-[20:08:10] bloco 3 system {"status": 202}
-[20:08:14] bloco 4 mic {"status": 202}
-[20:08:25] bloco 4 system {"status": 202}
-[20:08:37] bloco 5 mic {"status": 202}
-[20:08:47] bloco 5 system {"status": 202}
-[20:08:58] bloco 6 mic {"status": 202}
-[20:09:10] bloco 6 system {"status": 202}
-[20:09:22] bloco 7 mic {"status": 202}
-[20:09:28] bloco 7 system {"status": 202}
-[20:09:40] bloco 8 mic {"status": 202}
-[20:09:45] bloco 8 system {"status": 202}
-[20:09:56] bloco 9 mic {"status": 202}
-[20:10:01] bloco 9 system {"status": 202}
-[20:10:01] finish {"status": 200}
-[20:10:02] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 3 de 10", "segmentos": 19, "decorrido": 0, "erro": null}
-[20:10:17] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 4 de 10", "segmentos": 19, "decorrido": 15, "erro": null}
-[20:11:04] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 5 de 10", "segmentos": 23, "decorrido": 62, "erro": null}
-[20:12:36] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 6 de 10", "segmentos": 29, "decorrido": 154, "erro": null}
-[20:13:22] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 37, "decorrido": 201, "erro": null}
-[20:14:24] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 43, "decorrido": 262, "erro": null}
-[20:15:10] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 55, "decorrido": 309, "erro": null}
+[20:30:45] me {"status": 200, "body": {"user": {"id": "102083000000013007", "email": "gustavo.balan@zohocorp.com", "via": "agent"}, "version": "0.1.0"}}
+[20:30:46] audio gerado {"segundos": 289.3, "falas": 39}
+[20:30:46] conversa criada {"id": "mwe05wdy-fa205104"}
+[20:30:48] bloco 0 mic {"status": 202}
+[20:30:49] bloco 0 system {"status": 202}
+[20:31:00] bloco 1 mic {"status": 202}
+[20:31:07] bloco 1 system {"status": 202}
+[20:31:18] bloco 2 mic {"status": 202}
+[20:31:28] bloco 2 system {"status": 202}
+[20:31:40] bloco 3 mic {"status": 202}
+[20:31:46] bloco 3 system {"status": 202}
+[20:31:58] bloco 4 mic {"status": 202}
+[20:32:08] bloco 4 system {"status": 202}
+[20:32:17] bloco 5 mic {"status": 202}
+[20:32:27] bloco 5 system {"status": 202}
+[20:32:38] bloco 6 mic {"status": 202}
+[20:32:45] bloco 6 system {"status": 202}
+[20:32:55] bloco 7 mic {"status": 202}
+[20:33:07] bloco 7 system {"status": 202}
+[20:33:14] bloco 8 mic {"status": 202}
+[20:33:23] bloco 8 system {"status": 202}
+[20:33:34] bloco 9 mic {"status": 202}
+[20:33:41] bloco 9 system {"status": 202}
+[20:33:50] finish {"status": 200}
+[20:33:50] estado {"status": "transcribing", "etapa": "Finalizando a transcrição", "segmentos": 36, "decorrido": 0, "erro": null}
+[20:34:10] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 7 de 10", "segmentos": 36, "decorrido": 19, "erro": null}
+[20:34:29] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 8 de 10", "segmentos": 42, "decorrido": 39, "erro": null}
+[20:35:08] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 9 de 10", "segmentos": 45, "decorrido": 78, "erro": null}
+[20:35:27] estado {"status": "transcribing", "etapa": "Transcrevendo bloco 10 de 10", "segmentos": 53, "decorrido": 97, "erro": null}
+[20:35:43] estado {"status": "analyzing", "etapa": "Analisando a conversa (1/2)", "segmentos": 65, "decorrido": 113, "erro": null}
+[20:41:25] estado {"status": "analyzing", "etapa": "Analisando a conversa (2/2)", "segmentos": 65, "decorrido": 455, "erro": null}
