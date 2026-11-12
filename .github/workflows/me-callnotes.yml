@@ -74,10 +74,13 @@ jobs:
           QUICKML_LLM_URL: ${{ secrets.QUICKML_LLM_URL }}
           QUICKML_LLM_KEY: ${{ secrets.QUICKML_LLM_KEY }}
           LLM_BODY_STYLE: ${{ inputs.llm_body_style }}
+        shell: bash
         run: |
+          mkdir -p ../report
+          exec > >(tee -a ../report/prepare.log) 2>&1
           if [ -z "$CATALYST_TOKEN" ]; then echo "::error::Segredo CATALYST_TOKEN não configurado"; exit 1; fi
           [ -z "$QUICKML_LLM_KEY" ] && echo "::warning::QUICKML_LLM_KEY não configurada: a transcrição funciona, a análise da IA não"
-          WORKER_SECRET=$(openssl rand -hex 24); echo "::add-mask::$WORKER_SECRET"
+          export WORKER_SECRET=$(openssl rand -hex 24); echo "::add-mask::$WORKER_SECRET"
           echo "WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
           npm install -g zcatalyst-cli@1.29.1 --silent
           python - <<'EOF'
