@@ -7,7 +7,7 @@
  *  - Navegador: sessão do Catalyst (login hospedado do projeto).
  *  - Agente Windows: cabeçalho X-CallNotes-Agent-Key (chave criada no app web).
  *
- * Toda requisição grava um log no bucket Stratus "logs", em
+ * Toda requisição grava um log no bucket Stratus "logs-callnotes", em
  * <usuario>/<conversa>/<data>/... (ver lib/logger.js).
  */
 const express = require('express');

@@ -1,4 +1,4 @@
-"""Log de cada job do worker, gravado no bucket "logs" com o mesmo layout da API:
+"""Log de cada job do worker, gravado no bucket de logs (logs-callnotes) com o mesmo layout da API:
 
     logs/<usuario>/<conversa>/<AAAA-MM-DD>/<hora>_worker_<evento>_<id>.json
 

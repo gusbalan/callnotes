@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Logs por usuário e conversa no bucket Stratus "logs" (pasta raiz do projeto).
+ * Logs por usuário e conversa no bucket Stratus "logs-callnotes" (raiz do Stratus do projeto).
  *
  *   logs/<usuario>/<conversa | _app>/<AAAA-MM-DD>/<hora>_<componente>_<evento>_<requestId>.json
  *
@@ -9,7 +9,7 @@
  */
 const crypto = require('crypto');
 
-const LOG_BUCKET = process.env.LOG_BUCKET || 'logs';
+const LOG_BUCKET = process.env.LOG_BUCKET || 'logs-callnotes';
 const APP_VERSION = require('../package.json').version;
 
 function safeSegment(value, fallback) {

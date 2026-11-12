@@ -17,7 +17,7 @@ import zcatalyst_sdk
 log = logging.getLogger(__name__)
 
 DATA_BUCKET = os.environ.get("DATA_BUCKET", "callnotes-data")
-LOG_BUCKET = os.environ.get("LOG_BUCKET", "logs")
+LOG_BUCKET = os.environ.get("LOG_BUCKET", "logs-callnotes")
 T_CONV = "Conversations"
 
 

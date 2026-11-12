@@ -5,7 +5,7 @@
     "type": "advancedio",
     "env_variables": {
       "DATA_BUCKET": "callnotes-data",
-      "LOG_BUCKET": "logs",
+      "LOG_BUCKET": "logs-callnotes",
       "WORKER_URL": "__WORKER_URL__",
       "WORKER_SECRET": "__WORKER_SECRET__"
     }

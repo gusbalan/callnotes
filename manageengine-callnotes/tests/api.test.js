@@ -74,7 +74,7 @@ function wav(seconds = 1) {
 test('sem chave nem sessão: 401 e log gravado em logs/_anonimo', async () => {
   const r = await call('GET', '/conversations', { key: null });
   assert.equal(r.status, 401);
-  assert.ok(Object.keys(objects).some((k) => /^logs\/_anonimo\/_app\/\d{4}-\d{2}-\d{2}\/.+_api_request_.+\.json$/.test(k)));
+  assert.ok(Object.keys(objects).some((k) => /^logs-callnotes\/_anonimo\/_app\/\d{4}-\d{2}-\d{2}\/.+_api_request_.+\.json$/.test(k)));
 });
 
 test('chave revogada/errada é recusada', async () => {
@@ -108,7 +108,7 @@ test('fluxo do agente: cria conversa, envia blocos, finaliza; logs por usuário/
   assert.equal(row.duration_sec, 31);
 
   // log de finalização na pasta do usuário e da conversa; inclui o erro "WORKER_URL não configurada"
-  const logKey = Object.keys(objects).find((k) => k.startsWith(`logs/gustavo@me.com/${conv.id}/`) && k.includes('_api_finish_'));
+  const logKey = Object.keys(objects).find((k) => k.startsWith(`logs-callnotes/gustavo@me.com/${conv.id}/`) && k.includes('_api_finish_'));
   assert.ok(logKey, 'log de finish não encontrado');
   const doc = JSON.parse(objects[logKey].toString());
   assert.equal(doc.user.email, 'gustavo@me.com');
@@ -133,7 +133,7 @@ test('logs enviados pelo agente vão para logs/<usuario>/<conversa>', async () =
   assert.equal(r.status, 201);
   const { key } = await r.json();
   assert.match(key, /^gustavo@me\.com\/abc\/\d{4}-\d{2}-\d{2}\/.+_agent_agent_recording_failed_.+\.json$/);
-  assert.ok(objects[`logs/${key}`]);
+  assert.ok(objects[`logs-callnotes/${key}`]);
 });
 
 test('conversa de outro usuário não aparece', async () => {

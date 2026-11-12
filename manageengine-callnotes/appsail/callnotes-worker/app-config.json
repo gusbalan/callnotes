@@ -5,7 +5,7 @@
   "memory": 2048,
   "env_variables": {
     "DATA_BUCKET": "callnotes-data",
-    "LOG_BUCKET": "logs",
+    "LOG_BUCKET": "logs-callnotes",
     "WHISPER_MODEL": "small-q5_1",
     "WHISPER_LANGUAGE": "pt",
     "MODELS_DIR": "/tmp/callnotes-models",

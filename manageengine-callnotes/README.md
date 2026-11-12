@@ -23,7 +23,7 @@ conversa na lista à esquerda, com três abas:
                            ▼
         Função callnotes_api (Node.js, Advanced I/O) ── Datastore: Conversations, AgentKeys
                            │  grava áudio no Stratus  ── Stratus: callnotes-data
-                           │  aciona o worker          ── Stratus: logs  (usuário/conversa)
+                           │  aciona o worker          ── Stratus: logs-callnotes (usuário/conversa)
                            ▼
         AppSail callnotes-worker (Python)
            Whisper (whisper.cpp) → transcrição ao vivo, bloco a bloco
@@ -41,14 +41,14 @@ Todo o processamento de IA acontece no Catalyst; o computador do usuário só gr
 | AppSail | `callnotes-worker` | Transcrição e análise |
 | Datastore | `Conversations`, `AgentKeys` | Metadados e chaves do agente (só o hash) |
 | Stratus | `callnotes-data` | `<usuário>/<conversa>/audio`, `segments`, `analysis.json` |
-| Stratus | `logs` | `<e-mail>/<conversa ou _app>/<data>/<hora>_<componente>_<evento>_<id>.json` |
+| Stratus | `logs-callnotes` | `<e-mail>/<conversa ou _app>/<data>/<hora>_<componente>_<evento>_<id>.json` |
 | QuickML | endpoint de LLM Serving | Modelo de texto usado na análise |
 | Authentication | Hosted | Login dos usuários do projeto |
 
 ## Deploy
 
 Workflow `.github/workflows/me-callnotes.yml` (Actions > ManageEngine CallNotes > Run workflow).
-Segredos do repositório: `CATALYST_TOKEN`, `QUICKML_LLM_URL` e, se houver, `QUICKML_LLM_KEY`.
+Segredos do repositório: `CATALYST_TOKEN` e `QUICKML_LLM_KEY` (a URL do endpoint já está no `app-config.json` do worker).
 O relatório de cada execução vai para o branch `me-ci-report`.
 
 ## Testes

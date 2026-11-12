@@ -99,7 +99,7 @@
     location.href = `/__catalyst/auth/login?redirect=${back}`;
   }
 
-  /** Registra no bucket "logs" (pasta do usuário/conversa) erros vistos no navegador. */
+  /** Registra no bucket "logs-callnotes" (pasta do usuário/conversa) erros vistos no navegador. */
   function reportError(event, err, details) {
     const payload = {
       component: 'web', event, level: 'error', conversation_id: (details && details.conversation_id) || state.selected || null,
