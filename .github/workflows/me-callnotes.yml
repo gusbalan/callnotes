@@ -24,6 +24,10 @@ on:
         description: "Publicar o instalador do agente como Release"
         type: boolean
         default: true
+      e2e_key:
+        description: "Chave de agente de teste para o teste ponta a ponta (vazio = não roda)"
+        type: string
+        default: ""
       llm_body_style:
         description: "Formato do corpo do LLM (chat | prompt | predict)"
         type: string
@@ -155,6 +159,34 @@ jobs:
           for f in report/*.log; do [ -f "$f" ] && sed -i -E 's/(token[=: ]+)[A-Za-z0-9._-]{12,}/\1***/Ig' "$f"; done
           echo "run ${{ github.run_id }} sha ${{ github.sha }} $(date -u +%FT%TZ)" > report/run.txt
           bash ${{ env.APP_DIR }}/ci/publish_report.sh report deploy
+
+  e2e:
+    needs: test
+    if: ${{ inputs.e2e_key != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Mascarar chave
+        run: echo "::add-mask::${{ inputs.e2e_key }}"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Teste ponta a ponta
+        run: |
+          sudo apt-get install -y -q espeak-ng > /dev/null
+          pip install -q numpy requests
+          mkdir -p e2e-report
+          for i in $(seq 1 20); do curl -s -m 20 "https://callnotes-worker-50047535084.development.catalystappsail.in/health" > e2e-report/worker-health-before.json && break; sleep 5; done
+          python ${{ env.APP_DIR }}/tests/e2e/run_e2e.py "$PROJECT_DOMAIN" "${{ inputs.e2e_key }}" e2e-report 2>&1 | tee e2e-report/run.log
+          curl -s -m 20 "https://callnotes-worker-50047535084.development.catalystappsail.in/health" > e2e-report/worker-health-after.json || true
+      - name: Publicar relatório (branch me-ci-report)
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p e2e-report
+          sed -i "s/${{ inputs.e2e_key }}/***/g" e2e-report/* 2>/dev/null || true
+          bash ${{ env.APP_DIR }}/ci/publish_report.sh e2e-report e2e
 
   agent:
     needs: test
