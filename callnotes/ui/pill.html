@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>CallNotes — Gravando</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div class="pill pywebview-drag-region" id="pill" title="Abrir o CallNotes">
+    <span class="rec" aria-hidden="true"></span>
+    <img src="assets/favicon.svg" alt="">
+    <span class="timer" id="timer">00:00</span>
+    <canvas id="wave" width="150" height="26" aria-hidden="true"></canvas>
+    <button class="ctl" id="pauseBtn" type="button" title="Pausar" aria-label="Pausar">
+      <svg viewBox="0 0 16 16" id="pauseIcon"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+    </button>
+    <button class="ctl stop" id="stopBtn" type="button" title="Encerrar e gerar a ata" aria-label="Encerrar">
+      <svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2"/></svg>
+    </button>
+  </div>
+  <div class="notice" id="notice" hidden>
+    <h2 id="nTitle"></h2>
+    <p id="nText"></p>
+    <div class="actions">
+      <button class="primary" id="nPrimary" type="button"></button>
+      <button class="secondary" id="nSecondary" type="button"></button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+    const api = (n, ...a) => window.pywebview.api[n](...a);
+    const $ = (id) => document.getElementById(id);
+    const NOTICES = {
+      fim_detectado: { title: 'A reunião acabou?', text: 'O app da call parou de usar o microfone.',
+                       primary: ['Encerrar e gerar a ata', 'encerrar'], secondary: ['Ainda não', 'ainda_nao'] },
+      silencio: { title: 'Ainda está aí?', text: 'Faz alguns minutos que ninguém fala. Confira o microfone ou encerre.',
+                  primary: ['Encerrar', 'encerrar'], secondary: ['Estou aqui', 'estou_aqui'] },
+    };
+    const levels = [];
+    let paused = false, notice = null, expanded = false;
+
+    function fmt(sec) {
+      const s = Math.floor(sec || 0), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return (h ? `${h}:` : '') + `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+    function draw() {
+      const c = $('wave'), ctx = c.getContext('2d'), n = 30, bw = c.width / n;
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let i = 0; i < n; i++) {
+        const v = levels[levels.length - n + i] || 0, bh = Math.max(2, v * c.height);
+        ctx.fillStyle = i > n - 4 ? '#FFCD22' : '#BDBDBD';
+        ctx.fillRect(i * bw + 1, (c.height - bh) / 2, bw - 2, bh);
+      }
+    }
+    function setNotice(kind) {
+      notice = kind && NOTICES[kind] ? kind : null;
+      const n = notice && NOTICES[notice];
+      $('notice').hidden = !n;
+      if (n) {
+        $('nTitle').textContent = n.title; $('nText').textContent = n.text;
+        $('nPrimary').textContent = n.primary[0]; $('nSecondary').textContent = n.secondary[0];
+      }
+      if (Boolean(n) !== expanded) { expanded = Boolean(n); api('pill_resize', expanded); }
+    }
+    async function poll() {
+      try {
+        const s = await api('status');
+        if (s.state !== 'recording' && s.state !== 'paused') return;
+        paused = s.state === 'paused';
+        document.body.classList.toggle('paused', paused);
+        $('timer').textContent = fmt(s.elapsed);
+        $('pauseBtn').title = paused ? 'Retomar' : 'Pausar';
+        $('pauseIcon').innerHTML = paused ? '<path d="M4 2.5v11l9-5.5z"/>'
+          : '<rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/>';
+        const v = s.levels ? Math.max(...Object.values(s.levels).map((d) => Math.min(1, Math.max(0, (d + 60) / 50))), 0) : 0;
+        levels.push(paused ? 0 : v); if (levels.length > 60) levels.shift();
+        draw();
+        if ((s.notice || null) !== notice) setNotice(s.notice);
+      } catch (_) { /* tenta de novo */ }
+    }
+    window.cn = { onEvent(name, data) { if (name === 'notice') setNotice(data); } };
+    $('pill').addEventListener('click', (e) => { if (!e.target.closest('button')) api('pill_open_main'); });
+    $('pauseBtn').addEventListener('click', () => api(paused ? 'resume' : 'pause').then(poll));
+    $('stopBtn').addEventListener('click', () => api('stop_recording'));
+    $('nPrimary').addEventListener('click', () => api('notice_answer', notice, NOTICES[notice].primary[1]));
+    $('nSecondary').addEventListener('click', () => api('notice_answer', notice, NOTICES[notice].secondary[1]));
+    function start() { setInterval(poll, 250); poll(); }
+    if (window.pywebview && window.pywebview.api) start(); else window.addEventListener('pywebviewready', start);
+  })();
+  </script>
+</body>
+</html>

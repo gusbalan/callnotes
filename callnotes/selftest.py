@@ -1,28 +1,30 @@
 """Autoteste do executável (`CallNotes.exe selftest --out arquivo.txt`).
 
-Roda no servidor Windows do build, logo depois do PyInstaller, para garantir
-que o .exe instalado abre: carrega cada biblioteca empacotada (inclusive as
-DLLs do llama.cpp e do CTranslate2), monta a janela principal e o popup com uma
-reunião de exemplo e confere a gramática JSON da IA local.
+Roda logo depois do PyInstaller (e pode ser rodado pelo usuário) para garantir que o .exe
+instalado abre: carrega cada biblioteca empacotada (CTranslate2, onnxruntime, PyAudioWPatch,
+pycaw), sobe o llama-server e confere uma resposta JSON por schema (se houver modelo), e abre a
+interface (WebView2) com uma conversa de exemplo.
 """
 from __future__ import annotations
 
 import json
 import tempfile
+import threading
 import traceback
 from datetime import datetime
 from pathlib import Path
-from types import SimpleNamespace
 
 SAMPLE_ATA = {
     "titulo": "POC PAM360 — Acme", "participantes": ["Gustavo", "Marina"],
     "visao_geral": "Alinhamento da POC.",
     "topicos": [{"titulo": "POC", "inicio": "00:01:00", "resumo": "Escopo.",
-                 "pontos": [{"descricao": "Enviar guia", "categoria": "Item de ação",
+                 "pontos": [{"tipo": "acao", "tipo_label": "Item de ação", "descricao": "Enviar guia",
                              "responsavel": "Gustavo", "prazo": "sexta"}]}],
-    "itens_de_acao": [{"descricao": "Enviar guia", "responsavel": "Gustavo", "prazo": "sexta",
-                       "topico": "POC"}],
-    "proximos_passos": [], "assuntos_descartados": ["Futebol"],
+    "relevancia": {"itens_de_acao": [{"descricao": "Enviar guia", "responsavel": "Gustavo", "prazo": "sexta",
+                                      "topico": "POC"}], "proximos_passos": []},
+    "partes": [{"nome": "Marina", "lado": "Parceiro", "empresa": "Acme", "papel": None, "interesses": [],
+                "contribuicoes": [], "evidencia": None, "e_usuario": False}],
+    "falantes": {}, "assuntos_descartados": ["Futebol"], "estatisticas": {},
     "email": {"assunto": "Resumo", "corpo": "Oi, Marina!\n\nAbraço,\nGustavo", "para": ""},
 }
 
@@ -31,12 +33,15 @@ def run_selftest(out: Path | None) -> int:
     results: list[str] = []
     failed = False
 
-    def check(name, fn):
+    def check(name, fn, optional: bool = False):
         nonlocal failed
         try:
             info = fn()
             results.append(f"OK    {name}" + (f" — {info}" if info else ""))
         except Exception as e:
+            if optional:
+                results.append(f"AVISO {name}: {e}")
+                return
             failed = True
             results.append(f"FALHA {name}: {e!r}\n{traceback.format_exc()}")
 
@@ -48,16 +53,16 @@ def run_selftest(out: Path | None) -> int:
 
     def libs_windows():
         import importlib
-        for mod in ("win32api", "win32event", "win32gui", "win32process", "winreg",
-                    "win32com.shell.shell", "win32com.shell.shellcon"):
+        for mod in ("win32api", "win32event", "win32gui", "win32process", "win32job", "win32clipboard",
+                    "winreg", "win32com.shell.shell", "win32com.shell.shellcon"):
             importlib.import_module(mod)
         return "pywin32"
     check("pywin32", libs_windows)
-    check("tkinter", lambda: __import__("tkinter").TkVersion)
     check("Pillow", lambda: __import__("PIL").__version__)
     check("pystray", lambda: __import__("pystray").Icon.__module__)
     check("winotify", lambda: bool(__import__("winotify")) and "")
     check("PyYAML", lambda: __import__("yaml").__version__)
+    check("numpy", lambda: __import__("numpy").__version__)
 
     def audio():
         import pyaudiowpatch as pyaudio
@@ -67,78 +72,99 @@ def run_selftest(out: Path | None) -> int:
         finally:
             pa.terminate()
     check("PyAudioWPatch", audio)
+    check("pycaw (sessões de áudio)", lambda: f"{len(__import__('pycaw.pycaw', fromlist=['x']).AudioUtilities.GetAllSessions())} sessões")
 
     def whisper():
         import ctranslate2
         import onnxruntime
         from faster_whisper.utils import get_assets_path
-        assets = list(Path(get_assets_path()).glob("*.onnx"))
-        if not assets:
+        if not list(Path(get_assets_path()).glob("*.onnx")):
             raise RuntimeError("modelo VAD (silero .onnx) não foi empacotado")
         return f"ctranslate2 {ctranslate2.__version__}, onnxruntime {onnxruntime.__version__}"
     check("faster-whisper", whisper)
 
-    def llama():
-        import llama_cpp
-        from llama_cpp import llama_cpp as lib
-        lib.llama_backend_init()
-        return f"llama-cpp-python {llama_cpp.__version__}, sistema: " \
-               f"{lib.llama_print_system_info().decode(errors='ignore')[:120]}"
-    check("llama.cpp", llama)
+    def llama_bins():
+        from . import hardware, models
+        cpu, vk = models.llama_server_exe("cpu"), models.llama_server_exe("vulkan")
+        if not cpu:
+            raise RuntimeError("bin\\llama\\cpu\\llama-server.exe ausente")
+        gpus = hardware.list_vulkan_gpus(vk) if vk else []
+        return f"cpu ok, vulkan {'ok' if vk else 'ausente'}; GPUs: {', '.join(g.name for g in gpus) or 'nenhuma'}"
+    check("llama.cpp (binários)", llama_bins)
 
-    def grammar():
-        from llama_cpp.llama_grammar import LlamaGrammar, json_schema_to_gbnf
-        from .summarizer import CHUNK_SCHEMA, OVERVIEW_SCHEMA
-        for schema in (CHUNK_SCHEMA, OVERVIEW_SCHEMA):
-            LlamaGrammar.from_string(json_schema_to_gbnf(json.dumps(schema)), verbose=False)
-        return "esquemas compilados"
-    check("gramática JSON", grammar)
+    def llm_json():
+        from .models import llm_path
+        from .pipeline import make_llm
+        if not llm_path(cfg):
+            raise RuntimeError("modelo de texto ainda não baixado")
+        llm = make_llm(cfg)
+        try:
+            data = llm.chat("Responda em JSON.", 'Devolva {"ok": true}.',
+                            schema={"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
+                            max_tokens=20)
+            return f"{llm.backend}: {data}"
+        finally:
+            llm.close()
+    check("modelo de texto (JSON por schema)", llm_json, optional=True)
 
     def detector():
         from .detector import diagnose_report
-        return diagnose_report(cfg).splitlines()[4].strip() or "ok"
+        return diagnose_report(cfg).splitlines()[5].strip() or "ok"
     check("detector", detector)
 
     def gui():
-        import tkinter as tk
+        import webview
 
-        from .main_window import MainWindow
-        from .output import save_note
-        from .pipeline import build_meta
-        from .popup import MeetingPopup
-        from .detector import CallSignal
+        from . import output
         from .transcriber import Segment
+        from .ui import UI_DIR, Api
 
         with tempfile.TemporaryDirectory() as tmp:
-            meta = build_meta("Microsoft Teams", "", "", datetime(2026, 10, 20, 9, 30), 1800)
-            folder = save_note(json.loads(json.dumps(SAMPLE_ATA)), meta,
-                               [Segment(60, 62, "Gustavo", "Bom dia")], tmp)
-            root = tk.Tk()
-            root.withdraw()
-            agent = SimpleNamespace(cfg=cfg, toggle_recording=lambda: None, install_update=lambda: None)
-            win = MainWindow(root, agent, tmp)
-            win.show(folder, "E-mail")
-            win.set_status("Gravando Teams", "recording")
-            win.set_live([{"kind": "processing", "label": "Processando — Teams", "detail": "Transcrevendo"}])
-            win.show_update("9.9.9")
-            win.editor.subject.insert("end", " (editado)")
-            win.editor._changed()
-            win.editor.flush()
-            popup = MeetingPopup(root, CallSignal("t", "Microsoft Teams"), timeout_s=5,
-                                 timeout_starts=False, consent_reminder=True,
-                                 on_start=lambda: None, on_dismiss=lambda: None, on_stop=lambda: None)
-            popup.to_recording()
-            root.update()
-            popup.close()
-            win.hide()
-            root.destroy()
-            saved = json.loads((folder / "ata.json").read_text(encoding="utf-8"))
-            if not saved["email"]["assunto"].endswith("(editado)"):
+            meta = output.build_meta("Microsoft Teams", "", datetime(2026, 10, 20, 9, 30), 1800)
+            folder = output.new_conversation(tmp, meta)
+            output.save_analysis(folder, json.loads(json.dumps(SAMPLE_ATA)), [Segment(60, 62, "mic", "Bom dia")],
+                                 "Gustavo")
+
+            class FakeAgent:
+                def __init__(self):
+                    self.cfg = {**cfg, "output": {"notes_dir": tmp}}
+                    self.jobs, self.active, self.det = {}, None, cfg["detection"]
+
+                notes_dir = Path(tmp)
+
+                def status(self):
+                    return {"state": "idle", "jobs": [], "notice": None, "prompt": None, "update": None,
+                            "downloads": {}}
+
+            result: dict = {}
+            api = Api(FakeAgent(), None)
+            win = webview.create_window("selftest", (UI_DIR / "index.html").as_uri(), js_api=api, hidden=True)
+
+            def probe():
+                import time
+                for _ in range(60):
+                    time.sleep(0.5)
+                    try:
+                        n = win.evaluate_js("document.querySelectorAll('.conv').length")
+                        title = win.evaluate_js("document.getElementById('convTitle').textContent")
+                        if n and title:
+                            result.update(n=n, title=title)
+                            break
+                    except Exception:
+                        continue
+                win.destroy()
+
+            threading.Thread(target=probe, daemon=True).start()
+            webview.start(gui="edgechromium", private_mode=True)
+            if result.get("title") != SAMPLE_ATA["titulo"]:
+                raise RuntimeError(f"a interface não renderizou a conversa ({result})")
+            api.save_email(folder.name, "", "Resumo (editado)", "x")
+            if not output.read_ata(folder)["email"]["assunto"].endswith("(editado)"):
                 raise RuntimeError("edição do e-mail não foi salva")
-        return "janela principal, popup e editor"
+        return f"WebView2 renderizou {result['n']} conversa(s); e-mail salvo"
     check("interface", gui)
 
-    report = f"CallNotes selftest — {'FALHOU' if failed else 'OK'}\n\n" + "\n".join(results) + "\n"
+    report = f"ManageEngine CallNotes selftest — {'FALHOU' if failed else 'OK'}\n\n" + "\n".join(results) + "\n"
     if out:
         Path(out).write_text(report, encoding="utf-8")
     else:

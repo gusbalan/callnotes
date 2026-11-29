@@ -1,4 +1,4 @@
-# Gera o instalador do CallNotes num servidor Windows do GitHub.
+# Gera o instalador do ManageEngine CallNotes num servidor Windows do GitHub.
 #
 # - Run workflow com "Publicar Release" marcado (ou push de uma tag vX.Y.Z)
 #   -> build + autoteste + avaliação da IA + Release v<versão de callnotes/__init__.py>
@@ -6,8 +6,9 @@
 # - Actions > "Build Windows installer" > Run workflow -> build manual
 #   (marque "Embutir os modelos" para o instalador offline).
 #
-# O relatório (autoteste do .exe, ata gerada pela IA a partir de
-# tests/sample_call.txt, tempos e log) é publicado no branch `ci-report`.
+# O relatório (autoteste do .exe, ata gerada pela IA a partir de tests/sample_call.txt,
+# tempos e logs) é publicado no branch `ci-report`.
+# O servidor do GitHub não tem GPU: o autoteste usa o llama-server de CPU.
 name: Build Windows installer
 
 on:
@@ -31,6 +32,8 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 120
+    env:
+      CALLNOTES_HOME: ${{ github.workspace }}\appdata
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build + autoteste do executável
+      - name: Build + testes + autoteste do executável
         shell: pwsh
         run: |
           $version = ""
@@ -48,16 +51,17 @@ jobs:
           if ("${{ inputs.with_models }}" -eq "true") { $buildArgs.WithModels = $true }
           ./packaging/build.ps1 @buildArgs
 
-      - name: Avaliação da IA local (call de exemplo)
+      - name: Avaliação da IA local (call de exemplo, Qwen3-4B na CPU)
         if: ${{ inputs.with_models != true }}
         shell: pwsh
-        timeout-minutes: 40
+        timeout-minutes: 45
         run: |
           $exe = "dist\CallNotes\CallNotes.exe"
+          "llm: {model: qwen3-4b, backend: cpu}`ntranscription: {model: small}" | Set-Content "$env:CALLNOTES_HOME\config.yaml" -Encoding utf8
           $p = Start-Process $exe -ArgumentList "models", "download", "--only", "llm" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Falha ao baixar o modelo de linguagem" }
           $p = Start-Process $exe -ArgumentList "summarize-text", "tests\sample_call.txt", "--out", "eval" -Wait -PassThru
-          Get-Content "eval\eval.txt"
+          Get-Content "eval\eval-qwen3-4b.txt" -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "Falha na avaliação da IA" }
 
       - name: Publicar relatório no branch ci-report
@@ -66,9 +70,9 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force report | Out-Null
           if (Test-Path selftest.txt) { Copy-Item selftest.txt report\ }
-          if (Test-Path eval) { Copy-Item eval\* report\ -Recurse -Force }
-          $log = Join-Path $env:LOCALAPPDATA "CallNotes\callnotes.log"
-          if (Test-Path $log) { Copy-Item $log report\callnotes.log }
+          if (Test-Path eval) { Get-ChildItem eval -Recurse -Include "eval-*.txt", "ata.md", "events.jsonl" | Copy-Item -Destination report\ }
+          $logs = Join-Path $env:CALLNOTES_HOME "logs\_app"
+          if (Test-Path $logs) { Copy-Item "$logs\*" report\ }
           Get-ChildItem packaging\Output -ErrorAction SilentlyContinue |
             ForEach-Object { "$($_.Name)  $([int]($_.Length / 1MB)) MB" } | Set-Content report\output.txt
           "run: ${{ github.run_id }}  ref: ${{ github.ref_name }}  sha: ${{ github.sha }}  models: ${{ inputs.with_models }}" |
@@ -96,5 +100,5 @@ jobs:
           $version = [regex]::Match((Get-Content "callnotes\__init__.py" -Raw), '__version__ = "([^"]+)"').Groups[1].Value
           $tag = "v$version"
           $setup = Get-ChildItem "packaging\Output\CallNotes-Setup-*.exe" | Select-Object -First 1
-          $notes = "Instalador do CallNotes $($tag.TrimStart('v')). Quem já tem o CallNotes instalado recebe esta versão automaticamente."
-          gh release create $tag $setup.FullName --target "${{ github.sha }}" --title "CallNotes $($tag.TrimStart('v'))" --notes $notes
+          $notes = "ManageEngine CallNotes $version. Quem já tem o CallNotes instalado recebe esta versão automaticamente."
+          gh release create $tag $setup.FullName --target "${{ github.sha }}" --title "ManageEngine CallNotes $version" --notes $notes

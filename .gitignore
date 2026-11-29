@@ -1,8 +1,14 @@
 .build-venv/
+.venv/
 build/
 dist/
 packaging/Output/
 packaging/models/
+vendor/
+bench/
 __pycache__/
 .pytest_cache/
 config.yaml
+*.zip
+selftest.txt
+.claude/

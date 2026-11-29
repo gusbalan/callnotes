@@ -1,6 +1,7 @@
-# Configurações do CallNotes.
-# Fica em %LOCALAPPDATA%\CallNotes\config.yaml. Reinicie o CallNotes após editar
-# (ícone da bandeja > Sair, depois abra pelo menu Iniciar).
+# Configurações do ManageEngine CallNotes.
+# Fica em %LOCALAPPDATA%\ManageEngine CallNotes\config.yaml. A maior parte também pode ser
+# alterada em Configurações, na janela do CallNotes. Depois de editar este arquivo à mão,
+# reinicie o CallNotes (ícone da bandeja > Sair, depois abra pelo menu Iniciar).
 
 user:
   name: Gustavo                     # como você aparece na transcrição
@@ -10,39 +11,57 @@ user:
 
 detection:
   poll_interval_s: 3
-  end_grace_s: 25          # segundos sem o app usar o microfone = call encerrada
+  end_grace_s: 25          # segundos sem o app usar o microfone = pergunta "A reunião acabou?"
   auto_start: false        # true = grava sem perguntar
-  popup_timeout_s: 90
-  popup_timeout_action: ignore   # ignore | record (o que fazer se você não clicar)
+  popup_timeout_s: 30      # o popup "Reunião iniciada" some sozinho depois disso
   browser_fallback: true   # pergunta mesmo quando não reconhece a aba do navegador
+  use_audio_sessions: true # confirma a call pela saída de áudio do app
+  use_udp: true            # confirma a call pelos sockets UDP do app
 
 recording:
   keep_audio: false        # true = guarda os .wav junto com a ata
+  silence_alert_min: 3     # a pílula pergunta "Ainda está aí?" depois de N minutos sem fala
+
+live:
+  enabled: true            # transcrição ao vivo em blocos de ~30 s durante a call
 
 # ---- IA local (tudo roda no seu computador) ---------------------------------
 transcription:
-  model: small             # base (rápido) | small (equilíbrio) | medium | large-v3 (melhor, lento)
+  model: auto              # auto | small (rápido) | large-v3-turbo (preciso) | medium
   language: pt             # null = detecção automática (calls em inglês/espanhol)
   compute_type: int8
   beam_size: 5
 
 llm:
-  model: qwen3-4b          # qwen3-4b (8 GB de RAM) | qwen2.5-7b (16 GB de RAM, texto melhor)
-  n_ctx: 8192
-  n_threads: 0             # 0 = automático
-  chunk_tokens: 2500
+  model: auto              # auto | qwen3-4b (8–16 GB de RAM) | qwen3-30b-a3b (32 GB de RAM, texto melhor)
+  backend: auto            # auto (GPU Vulkan se houver) | vulkan | cpu
+  n_ctx: 16384
+  chunk_tokens: 2500       # tamanho de cada trecho da transcrição analisado por vez
   temperature: 0.2
-  keep_loaded: false       # true = mantém o modelo na memória entre calls (mais rápido, usa ~3 GB de RAM)
+  keep_loaded: false       # true = mantém o modelo na memória entre calls
+
+# Termos que a transcrição e a IA devem reconhecer (produtos, clientes, siglas)
+vocabulary:
+  - ManageEngine
+  - PAM360
+  - ADManager Plus
+  - ADAudit Plus
+  - Endpoint Central
+  - Log360
+  - ServiceDesk Plus
 
 output:
   notes_dir: "~/Documents/CallNotes"
-  open_note_when_ready: false   # true = abre também o ata.md (o editor do e-mail sempre abre)
 
 email:
-  default_to: ""           # pré-preenche o campo "Para" do editor de rascunho
+  default_to: ""           # pré-preenche o campo "Para" do e-mail
 
 ui:
   consent_reminder: true
+  notes_tab: true
+
+logs:
+  keep_days: 30            # logs por conversa em %LOCALAPPDATA%\ManageEngine CallNotes\logs
 
 updates:
   enabled: true            # procura versões novas no GitHub

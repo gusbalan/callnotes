@@ -1,3 +1,7 @@
+> **CONGELADA.** Esta é a v0.1 no Zoho Catalyst, mantida só como referência. Ela parou por causa das cotas do
+> Catalyst e do limite de 60 s do LLM na nuvem. A interface e a análise foram levadas para o app local
+> (v0.4, pasta `callnotes/` na raiz). O workflow `me-callnotes.yml` não deve mais ser disparado.
+
 # ManageEngine CallNotes — v0.1
 
 App web no Zoho Catalyst que transcreve e organiza calls de qualquer ferramenta

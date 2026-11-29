@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>CallNotes — Reunião iniciada</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div class="popup pywebview-drag-region">
+    <div class="top">
+      <img src="assets/me-logo-light.png" alt="ManageEngine">
+      <button class="x" id="closeBtn" type="button" title="Ignorar esta reunião" aria-label="Ignorar">×</button>
+    </div>
+    <h1>Reunião iniciada</h1>
+    <div class="platform" id="platform">Call detectada</div>
+    <div class="consent" id="consent">Avise os participantes de que a call será transcrita.</div>
+    <div class="actions">
+      <button class="btn-start" id="startBtn" type="button">Iniciar transcrição</button>
+      <button class="btn-ignore" id="ignoreBtn" type="button">Ignorar</button>
+    </div>
+    <div class="timeout" aria-hidden="true"><span id="bar"></span></div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+    let timer = null, left = 0, total = 30, answered = false;
+    const api = (n, ...a) => window.pywebview.api[n](...a);
+    const $ = (id) => document.getElementById(id);
+
+    function answer(start, reason) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
+      api('popup_answer', start, reason);
+    }
+    function tick() {
+      left -= 1;
+      $('bar').style.width = `${Math.max(0, left * 100 / total)}%`;
+      if (left <= 0) answer(false, 'expirou');
+    }
+    window.cn = {
+      onEvent(name, data) {
+        if (name !== 'prompt') return;
+        answered = false;
+        $('platform').textContent = data.platform;
+        $('consent').hidden = !data.consent;
+        total = left = data.timeout || 30;
+        $('bar').style.transition = 'none'; $('bar').style.width = '100%';
+        requestAnimationFrame(() => { $('bar').style.transition = ''; });
+        clearInterval(timer);
+        timer = setInterval(tick, 1000);
+        api('popup_rendered');
+      },
+    };
+    $('startBtn').addEventListener('click', () => answer(true, 'clique'));
+    $('ignoreBtn').addEventListener('click', () => answer(false, 'clique'));
+    $('closeBtn').addEventListener('click', () => answer(false, 'fechou'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') answer(false, 'esc'); });
+  })();
+  </script>
+</body>
+</html>

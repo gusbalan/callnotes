@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ManageEngine CallNotes</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" aria-label="Conversas">
+      <div class="brand">
+        <img src="assets/me-logo-light.png" alt="ManageEngine" class="brand-logo">
+        <div class="brand-app"><span>CallNotes</span><small id="appVersion"></small></div>
+      </div>
+
+      <button class="btn btn-record" id="recordBtn" type="button">
+        <span class="rec-dot" aria-hidden="true"></span><span id="recordLabel">Gravar agora</span>
+      </button>
+
+      <label class="search">
+        <span class="sr-only">Buscar conversas</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="search" type="search" placeholder="Buscar por título, pessoa ou data" autocomplete="off">
+      </label>
+
+      <nav class="conv-list" id="convList" aria-live="polite"></nav>
+
+      <footer class="sidebar-foot">
+        <div class="state-line" id="stateLine"><span class="dot idle"></span><span>Aguardando reuniões</span></div>
+        <button class="link-btn" id="settingsBtn" type="button">Configurações</button>
+        <button class="link-btn" id="diagBtn" type="button">Diagnóstico de detecção</button>
+        <button class="link-btn" id="logsBtn" type="button">Abrir logs</button>
+      </footer>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="banner" id="updateBanner" hidden>
+        <span id="updateText"></span>
+        <button class="btn btn-small btn-primary" id="updateBtn" type="button">Atualizar agora</button>
+      </div>
+      <div class="banner banner-warn" id="modelsBanner" hidden>
+        <span id="modelsText">Os modelos de IA ainda não foram baixados.</span>
+        <button class="btn btn-small btn-primary" id="modelsBtn" type="button">Baixar agora</button>
+        <span class="dl" id="dlText"></span>
+      </div>
+
+      <section class="empty" id="emptyState" hidden>
+        <img src="assets/me-logo-dark.png" alt="" class="empty-logo">
+        <h1>Suas calls, transcritas e organizadas</h1>
+        <p>Entre numa reunião no Teams, Zoom, Google Meet, Zoho Meeting ou Webex. O CallNotes avisa quando a call
+           começa, transcreve ao vivo e, ao encerrar, monta os tópicos de relevância, as partes envolvidas e o
+           rascunho do e-mail de follow-up. Tudo roda neste computador.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="emptyRecordBtn" type="button">Gravar agora</button>
+        </div>
+      </section>
+
+      <section class="detail" id="detail" hidden>
+        <header class="detail-head">
+          <div class="title-row">
+            <h1 id="convTitle" class="conv-title" tabindex="0" title="Clique para renomear"></h1>
+            <span class="status" id="convStatus"></span>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-small btn-ghost" id="reprocessBtn" type="button">Reprocessar</button>
+            <button class="btn btn-small btn-ghost" id="folderBtn" type="button">Abrir pasta</button>
+            <button class="btn btn-small btn-ghost" id="logBtn" type="button">Log</button>
+            <button class="btn btn-small btn-danger-ghost" id="deleteBtn" type="button">Excluir</button>
+          </div>
+          <dl class="meta" id="convMeta"></dl>
+          <div class="progress" id="progress" hidden>
+            <span class="progress-bar"><span></span></span><span id="progressText"></span>
+          </div>
+          <div class="live-bar" id="liveBar" hidden>
+            <span class="rec-dot blink"></span>
+            <strong id="liveLabel">Gravando</strong>
+            <span class="timer" id="liveTimer">00:00</span>
+            <canvas id="liveWave" width="160" height="28" aria-hidden="true"></canvas>
+            <span class="hint" id="liveHint"></span>
+            <span class="spacer"></span>
+            <button class="btn btn-small btn-ghost" id="pauseBtn" type="button">Pausar</button>
+            <button class="btn btn-small btn-stop" id="stopBtn" type="button">Encerrar e gerar ata</button>
+          </div>
+          <div class="error-box" id="errorBox" hidden></div>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Conteúdo da conversa">
+          <button role="tab" id="tab-relevancia" aria-controls="panel-relevancia">Tópicos de relevância</button>
+          <button role="tab" id="tab-transcricao" aria-controls="panel-transcricao">Transcrição full</button>
+          <button role="tab" id="tab-partes" aria-controls="panel-partes">Partes envolvidas</button>
+          <button role="tab" id="tab-email" aria-controls="panel-email">E-mail</button>
+          <button role="tab" id="tab-notas" aria-controls="panel-notas">Notas</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-relevancia" aria-labelledby="tab-relevancia"></div>
+        <div class="panel" role="tabpanel" id="panel-transcricao" aria-labelledby="tab-transcricao" hidden></div>
+        <div class="panel" role="tabpanel" id="panel-partes" aria-labelledby="tab-partes" hidden></div>
+        <div class="panel" role="tabpanel" id="panel-email" aria-labelledby="tab-email" hidden>
+          <div class="email-form">
+            <label class="field">Para<input id="emailTo" type="text" autocomplete="off" placeholder="e-mail do parceiro ou cliente"></label>
+            <label class="field">Assunto<input id="emailSubject" type="text" autocomplete="off"></label>
+            <label class="field">Mensagem<textarea id="emailBody" rows="18"></textarea></label>
+            <div class="email-actions">
+              <button class="btn btn-primary" id="copyEmailBtn" type="button">Copiar e-mail</button>
+              <button class="btn btn-ghost" id="regenEmailBtn" type="button">Gerar de novo</button>
+              <span class="saved" id="emailSaved"></span>
+            </div>
+            <p class="hint">O CallNotes nunca envia e-mails nem abre o Outlook: copie o texto e cole no seu e-mail.</p>
+          </div>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-notas" aria-labelledby="tab-notas" hidden>
+          <p class="hint">Anote o que for importante durante a call (preço, prazo, concorrente). A IA dá prioridade a
+             esses pontos na análise.</p>
+          <textarea id="notesText" class="notes" rows="20" placeholder="Suas anotações…"></textarea>
+          <span class="saved" id="notesSaved"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle">
+    <form method="dialog" class="modal-body">
+      <h2 id="settingsTitle">Configurações</h2>
+      <div class="grid2">
+        <label class="field">Seu nome<input id="setName" type="text"></label>
+        <label class="field">Cargo<input id="setRole" type="text"></label>
+        <label class="field">Empresa<input id="setCompany" type="text"></label>
+        <label class="field">"Para" padrão do e-mail<input id="setTo" type="text"></label>
+      </div>
+      <label class="field">Fechamento do e-mail<textarea id="setSignoff" rows="2"></textarea></label>
+      <label class="field">Vocabulário (um termo por linha: produtos, clientes, siglas)<textarea id="setVocab" rows="5"></textarea></label>
+      <div class="grid2">
+        <label class="field">Modelo de transcrição
+          <select id="setWhisper">
+            <option value="auto">Automático (pelo hardware)</option>
+            <option value="small">small — rápido</option>
+            <option value="large-v3-turbo">large-v3-turbo — preciso</option>
+            <option value="medium">medium</option>
+          </select></label>
+        <label class="field">Modelo de texto
+          <select id="setLlm">
+            <option value="auto">Automático (pelo hardware)</option>
+            <option value="qwen3-4b">Qwen3 4B — rápido, 8–16 GB de RAM</option>
+            <option value="qwen3-30b-a3b">Qwen3 30B-A3B — melhor, 32 GB de RAM</option>
+          </select></label>
+      </div>
+      <label class="check"><input id="setAuto" type="checkbox"> Gravar sem perguntar quando uma call começar</label>
+      <label class="check"><input id="setKeep" type="checkbox"> Guardar o áudio (.wav) junto com a ata</label>
+      <label class="check"><input id="setNotes" type="checkbox"> Mostrar a aba Notas</label>
+      <p class="hint" id="hwInfo"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="editCfgBtn" type="button">Abrir config.yaml</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" value="cancel">Cancelar</button>
+        <button class="btn btn-primary" id="saveSettingsBtn" value="save">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="diagModal" aria-labelledby="diagTitle">
+    <form method="dialog" class="modal-body">
+      <h2 id="diagTitle">Diagnóstico de detecção</h2>
+      <pre id="diagText" class="diag"></pre>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="diagAgain" type="button">Atualizar</button>
+        <button class="btn btn-primary" value="close">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

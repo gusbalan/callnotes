@@ -1,6 +1,7 @@
-"""Repositório de reuniões: cada reunião é uma pasta em notes_dir com ata.json.
+"""Repositório de conversas: cada conversa é uma pasta em notes_dir com ata.json.
 
-Usado pela janela principal para listar, buscar, abrir e excluir reuniões.
+Usado pela interface para listar, buscar, abrir, renomear e excluir conversas. Lê também as
+atas da v0.3 (sem `status`, com `participantes` e `itens_de_acao`).
 """
 from __future__ import annotations
 
@@ -12,6 +13,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+from .transcriber import Segment
 
 log = logging.getLogger(__name__)
 
@@ -32,11 +35,13 @@ class Meeting:
     started_at: datetime
     platform: str = ""
     duration_min: int | None = None
+    status: str = "pronta"
+    stage: str = ""
     search_blob: str = field(default="", repr=False)
 
     @property
     def key(self) -> str:
-        return str(self.folder)
+        return self.folder.name
 
     def subtitle(self) -> str:
         bits = [self.started_at.strftime("%H:%M")]
@@ -45,6 +50,11 @@ class Meeting:
         if self.duration_min:
             bits.append(f"{self.duration_min} min")
         return " · ".join(bits)
+
+    def to_dict(self) -> dict:
+        return {"id": self.key, "title": self.title, "started_at": self.started_at.isoformat(timespec="seconds"),
+                "platform": self.platform, "duration_min": self.duration_min, "status": self.status,
+                "stage": self.stage, "group": group_label(self.started_at.date())}
 
 
 def _started_at(folder: Path, meta: dict) -> datetime:
@@ -64,12 +74,14 @@ def load_ata(folder: Path) -> dict:
 
 def _meeting_from(folder: Path, ata: dict) -> Meeting:
     meta = ata.get("meta") or {}
+    parts = " ".join(f"{p.get('nome', '')} {p.get('empresa') or ''}" for p in ata.get("partes") or [])
     blob = " ".join([ata.get("titulo", ""), ata.get("visao_geral", ""), meta.get("platform", ""),
-                     " ".join(ata.get("participantes") or []),
+                     " ".join(ata.get("participantes") or []), parts,
                      " ".join(t.get("titulo", "") for t in ata.get("topicos") or [])])
-    return Meeting(folder=folder, title=ata.get("titulo") or folder.name,
-                   started_at=_started_at(folder, meta), platform=meta.get("platform", ""),
-                   duration_min=meta.get("duration_min"), search_blob=_norm(blob))
+    return Meeting(folder=folder, title=ata.get("titulo") or folder.name, started_at=_started_at(folder, meta),
+                   platform=meta.get("platform", ""), duration_min=meta.get("duration_min"),
+                   status=ata.get("status") or "pronta", stage=ata.get("etapa") or "",
+                   search_blob=_norm(blob))
 
 
 def list_meetings(notes_dir: str | Path) -> list[Meeting]:
@@ -114,19 +126,36 @@ def grouped(meetings: list[Meeting], today: date | None = None) -> list[tuple[st
     return groups
 
 
-def load_transcript(folder: Path) -> list[tuple[str, str, str]]:
-    path = Path(folder) / "transcricao.txt"
+def load_segments(folder: Path, me: str = "") -> list[Segment]:
+    """segments.json (v0.4) ou transcricao.txt (v0.3: "[hh:mm:ss] Falante: texto")."""
+    folder = Path(folder)
+    p = folder / "segments.json"
+    if p.exists():
+        return [Segment.from_dict(d) for d in json.loads(p.read_text(encoding="utf-8"))]
+    out: list[Segment] = []
+    path = folder / "transcricao.txt"
     if not path.exists():
-        return []
-    rows = []
+        return out
     for line in path.read_text(encoding="utf-8").splitlines():
         m = _TS_LINE.match(line)
         if m:
-            rows.append((m.group(1), m.group(2).strip(), m.group(3)))
-        elif line.strip() and rows:
-            ts, sp, tx = rows[-1]
-            rows[-1] = (ts, sp, f"{tx} {line.strip()}")
-    return rows
+            h, mi, s = (int(x) for x in m.group(1).split(":"))
+            start = h * 3600 + mi * 60 + s
+            speaker = m.group(2).strip()
+            channel = "mic" if me and _norm(speaker) == _norm(me) else "system"
+            out.append(Segment(start, start + 1, channel, m.group(3)))
+        elif line.strip() and out:
+            out[-1].text = f"{out[-1].text} {line.strip()}"
+    return out
+
+
+def find(notes_dir: str | Path, conv_id: str) -> Path:
+    """Pasta da conversa pelo id (nome da pasta), sem permitir sair de notes_dir."""
+    base = Path(notes_dir).resolve()
+    folder = (base / conv_id).resolve()
+    if folder.parent != base or not (folder / "ata.json").exists():
+        raise FileNotFoundError(f"Conversa não encontrada: {conv_id}")
+    return folder
 
 
 def delete_meeting(folder: Path) -> None:

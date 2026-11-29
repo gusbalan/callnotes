@@ -1,10 +1,14 @@
 # Dependências do app (empacotadas dentro do CallNotes.exe pelo build).
 # O usuário final não instala nada disso.
+# O modelo de texto roda no llama-server.exe oficial do llama.cpp (bin\llama\vulkan e bin\llama\cpu),
+# baixado pelo packaging\build.ps1 — não é uma dependência Python.
 faster-whisper>=1.1
-llama-cpp-python>=0.3.8
+numpy>=1.26
 PyAudioWPatch>=0.2.12
+pycaw>=20240210
 psutil>=5.9
 pywin32>=306
+pywebview>=5.3
 pystray>=0.19
 Pillow>=10.0
 winotify>=1.1

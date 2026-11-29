@@ -1,52 +1,57 @@
 # CLAUDE.md — contexto para o Claude Code
 
 ## O que é
-CallNotes: app **Windows auto-executável** (instalador Inno Setup + PyInstaller)
-que detecta calls (Teams, Zoom, Google Meet, Zoho Meeting), mostra um popup,
-grava microfone + áudio do sistema e, ao fim, gera **localmente** (sem nuvem,
-sem API de IA) a ata — visão geral, itens de ação, próximos passos, tópicos com
-pontos categorizados — e um e-mail de follow-up informal-corporativo, exibido
-num editor dentro do app. Referência de UX: Granola / Notion AI Meeting Notes.
+ManageEngine CallNotes (v0.4): app **Windows auto-executável** (instalador Inno Setup + PyInstaller)
+que detecta calls (Teams, Zoom, Google Meet, Zoho Meeting, Webex), mostra um popup, grava microfone +
+áudio do sistema, **transcreve ao vivo** e, ao encerrar, gera **localmente** (sem nuvem, sem API de IA)
+os Tópicos de relevância, as Partes envolvidas, a transcrição com falantes e o e-mail de follow-up,
+exibidos numa janela com a identidade ManageEngine. Referência de UX: estudo do Notion AI Meeting Notes
+em `docs/estudo-notion.md`; plano e medições em `docs/plano-v0.4.md`.
 
-Usuário: Gustavo, pré-vendas da ManageEngine do Brasil. Atas e e-mails em PT-BR.
+Usuário: Gustavo, pré-vendas da ManageEngine do Brasil. Interface, atas, e-mails e comentários em PT-BR.
 
 ## Requisitos não negociáveis
-- Usuário final **não instala Python** nem nada além do setup.
-- **Nenhum serviço de IA externo** (nada de Claude/OpenAI API). Toda IA roda na
-  máquina: faster-whisper (transcrição) e llama.cpp com GGUF (texto).
-- E-mail: **nunca** abrir Outlook/cliente de e-mail nem enviar; só o editor
-  próprio (`email_window.py`).
-- Rede: só o download dos modelos na 1ª execução (evitável com o instalador
-  offline) e a consulta de atualizações no GitHub Releases (`updates.repo`).
-- Conversa paralela (futebol, clima, vida pessoal, áudio...) não entra na ata:
-  o modelo marca tópicos como `fora_do_tema` e o código descarta.
+- Usuário final **não instala Python** nem nada além do setup (por usuário, sem admin).
+- **Nenhum serviço de IA externo**. Toda IA roda na máquina: faster-whisper (transcrição) e
+  `llama-server.exe` oficial do llama.cpp com GGUF (texto), ouvindo só em 127.0.0.1.
+- E-mail: **nunca** abrir Outlook/cliente de e-mail nem enviar; só o editor da aba E-mail (copiar).
+- Rede: só o download dos modelos na 1ª execução (evitável com o instalador offline) e a consulta de
+  atualizações no GitHub Releases (`updates.repo`). A interface não carrega nada da internet.
+- Conversa paralela (futebol, clima, vida pessoal, áudio...) não entra na análise: o modelo marca o
+  tópico como `fora_do_tema` / `assuntos_descartados` e o código descarta.
+- Identidade ManageEngine: grafite #231F20, amarelo #FFCD22, azul #0078B6, verde #009A50, vermelho #CA2031;
+  logos em `callnotes/ui/assets/`.
+- Notion: só conclusões próprias no `docs/estudo-notion.md`; nada de código, textos ou assets do Notion.
 
 ## Arquitetura (`callnotes/`)
 | Módulo | Responsabilidade |
 |---|---|
-| `agent.py` | Orquestrador: janela principal + bandeja, detecção em thread, popup, fila de processamento (`pipeline_lock`), status por etapa, atualização, instância única (2ª execução traz a janela via evento nomeado), log de erros fatais |
-| `main_window.py` | Janela principal: sidebar com reuniões (agrupadas por data, busca, itens "gravando/processando") + abas Resumo, Tópicos, E-mail, Transcrição; fechar = esconder |
-| `library.py` | Repositório de reuniões (uma pasta por reunião, `ata.json` com `meta`), busca, agrupamento, exclusão para a Lixeira |
-| `theme.py` | Cores e botões do tema escuro |
+| `agent.py` | Orquestrador e máquina de estados (gravando → pausada → processando → pronta/erro/sem_fala): detecção em thread, popup, pílula, avisos "A reunião acabou?"/"Ainda está aí?", fila (`pipeline_lock`), bandeja, atualização, instância única, recuperação de conversas interrompidas |
+| `ui.py` + `ui/` | pywebview + WebView2: janela principal (`index.html`, `app.js`, `styles.css`, adaptados do front-end da v0.1/Catalyst), popup (`popup.html`) e pílula (`pill.html`). Classe `Api` = métodos chamados pelo JS; `Ui.push()` avisa o JS (`window.cn.onEvent`) |
+| `detector.py` | 3 sinais: microfone em uso (registro ConsentStore, obrigatório) + saída de áudio do app (pycaw) + UDP do app (psutil); "inativo" veta, "desconhecido" não. Navegadores pelo título da janela. `diagnose_report()` |
+| `recorder.py` | PyAudioWPatch: WASAPI loopback (`system.wav`) + mic (`mic.wav`), silêncio preenchido p/ alinhar, `AudioBuffer` 16 kHz para o ao vivo, nível dBFS, pausa, não deixa o PC suspender |
+| `live.py` | Transcrição ao vivo em blocos de ~30 s cortados no silêncio, 1 s de sobreposição, eco removido |
+| `transcriber.py` | faster-whisper + filtros (alucinação, RMS, repetição, eco), `Segment(start, end, channel, text)` |
+| `llm_server.py` | Sobe/derruba o `llama-server.exe` (Vulkan se houver GPU, senão CPU), job object, JSON por schema, reinício se travar, estatísticas por chamada |
+| `analysis.py` | Análise (portada do worker Catalyst): tópicos por trecho (~2.500 tokens, schema), relevância derivada por código, partes envolvidas, falantes (só com auto-identificação), e-mail, notas do usuário como ênfase |
+| `pipeline.py` | transcrição (ao vivo ou do WAV) → análise → arquivos; `reprocess()` |
+| `output.py` / `library.py` | Pasta por conversa em Documentos\CallNotes (`ata.json`, `segments.json`, `transcricao.txt`, `ata.md`, `email.txt`, `notas.md`), criada já no início da gravação; leitura das atas da v0.3 |
+| `convlog.py` | Log por conversa em `%LOCALAPPDATA%\ManageEngine CallNotes\logs\<conversa>\` (`events.jsonl`, `summary.json`), sem o texto da call |
+| `hardware.py` / `models.py` | Perfil (gpu / workstation / notebook) e modelos `auto`; registro, busca e download com retomada; localiza `bin\llama\<backend>\llama-server.exe` |
+| `config.py` | Defaults + `%LOCALAPPDATA%\ManageEngine CallNotes\config.yaml`; migra config e modelos da v0.3 (`%LOCALAPPDATA%\CallNotes`) |
 | `updater.py` | GitHub Releases: verifica, baixa `CallNotes-Setup-X.exe` (confere SHA-256), instala em modo silencioso |
-| `selftest.py` | `CallNotes.exe selftest`: carrega todas as libs/DLLs e monta a interface — roda no build |
-| `detector.py` | `HKCU\...\CapabilityAccessManager\ConsentStore\microphone` (`LastUsedTimeStop == 0` = em uso). Desktop por exe; navegadores pelo título da janela. `diagnose_report()` |
-| `popup.py` | Canto superior direito: "Reunião iniciada" [Iniciar transcrição][Encerrar] → indicador com cronômetro [Encerrar] |
-| `recorder.py` | PyAudioWPatch: WASAPI loopback (`system.wav`) + mic (`mic.wav`), silêncio preenchido p/ alinhar |
-| `transcriber.py` | faster-whisper (modelo local via `models.whisper_dir`), VAD, mescla canais, remoção de eco, filtro de alucinação |
-| `models.py` | Registro dos modelos, busca (pasta do app → %LOCALAPPDATA%), download com retomada |
-| `setup_window.py` | Janela da 1ª execução que baixa os modelos com progresso |
-| `llm.py` | `LocalLLM` sobre llama-cpp-python; JSON forçado por gramática (`response_format` com schema) |
-| `summarizer.py` + `prompts.py` | Map-reduce p/ modelo pequeno: trechos de ~2.500 tokens → tópicos (códigos ASCII de categoria) → merge → itens derivados por código → visão geral → e-mail em texto livre |
-| `output.py` | `ata.md`, `ata.json`, `transcricao.txt`, `email.txt`; `update_email()` |
-| `email_window.py` | `EmailEditor` (aba E-mail; autosave) e janela avulsa para o CLI |
-| `pipeline.py` | áudio → transcrição → LLM → arquivos; libera o LLM ao fim (salvo `keep_loaded`) |
-| `cli.py` | `agent | detect | process | draft | models download/status` (o .exe aceita os mesmos argumentos) |
-| `config.py` | Defaults + `%LOCALAPPDATA%\CallNotes\config.yaml`; `FROZEN`, `PROJECT_DIR`, `RESOURCE_DIR` |
+| `cli.py` | `agent | detect | hardware | process | summarize-text | bench | models | selftest` |
+| `selftest.py` | `CallNotes.exe selftest`: libs, llama-server (JSON por schema), detector e interface WebView2 |
 
-Empacotamento: `packaging/callnotes.spec` (PyInstaller onedir), `packaging/installer.iss`
-(Inno Setup, por usuário, sem admin; `/DWithModels` embute os modelos),
-`packaging/build.ps1`, `.github/workflows/build-windows.yml`.
+`manageengine-callnotes/` = v0.1 no Zoho Catalyst, **congelada** (referência; não é mais publicada).
+
+Modelos padrão medidos neste PC (Xeon E5-2666 v3 + RX 6600M 8 GB): Whisper `large-v3-turbo` +
+Qwen3-4B-Instruct-2507 na GPU; call de 6 min → ata 106 s após encerrar (ver `docs/plano-v0.4.md` §11).
+
+Empacotamento: `packaging/callnotes.spec` (PyInstaller onedir, inclui `callnotes/ui` e `vendor/llama` →
+`_internal/bin/llama`), `packaging/installer.iss` (mesmo AppId da v0.3; `/DWithModels` embute Whisper
+small + Qwen3-4B), `packaging/build.ps1` (baixa o llama.cpp pinado por SHA-256, testes, PyInstaller,
+selftest, ISCC), `packaging/make_icon.py`, `.github/workflows/build-windows.yml`.
 
 ## Release (atualização automática)
 1. Atualize `__version__` em `callnotes/__init__.py`.
@@ -54,38 +59,34 @@ Empacotamento: `packaging/callnotes.spec` (PyInstaller onedir), `packaging/insta
 3. Dispare o workflow com `publish_release=true` (Actions > Run workflow, ou
    `gh api -X POST repos/gusbalan/callnotes/actions/workflows/build-windows.yml/dispatches
    -f ref=main -f "inputs[publish_release]=true"`). Push de tag `vX.Y.Z` também funciona.
-4. O workflow gera o instalador, roda o autoteste e a avaliação da IA, publica o
-   relatório no branch `ci-report` e cria a Release com `CallNotes-Setup-X.Y.Z.exe`.
-   Os apps instalados encontram a Release e oferecem a atualização.
-   (O repositório precisa ser público para o app consultar a Release sem token.)
+4. O workflow gera o instalador, roda testes, autoteste e avaliação da IA, publica o relatório no
+   branch `ci-report` e cria a Release com `CallNotes-Setup-X.Y.Z.exe`.
+   **O repositório precisa ser público** (ou os instaladores precisam ir para um repositório público
+   apontado em `updates.repo`) para o app consultar a Release sem token.
+
+## Desenvolvimento neste PC
+```
+.venv\Scripts\python.exe -m pytest -q tests          # testes (LLM simulado)
+.venv\Scripts\pythonw.exe run.pyw                     # abre o app
+.venv\Scripts\python.exe -m callnotes bench --audio call.wav --llm qwen3-4b
+.venv\Scripts\python.exe tests\e2e\run_e2e.py         # call simulada (Zoom.exe falso) ponta a ponta
+.venv\Scripts\python.exe tests\e2e\make_preview.py <atas> <saída>   # prévia estática da interface
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1        # instalador em packaging\Output
+```
+`vendor/`, `bench/`, `.venv/`, `.build-venv/`, `dist/`, `build/` ficam fora do Git.
 
 ## Convenções
 - Python 3.12, type hints, `from __future__ import annotations`.
-- Imports exclusivos de Windows / pesados (`winreg`, `win32*`, `pyaudiowpatch`,
-  `winotify`, `llama_cpp`, `faster_whisper`) dentro de funções, para os testes
-  rodarem em qualquer SO.
-- Tk só na thread principal.
-- Textos de UI e comentários em português.
-
-## Testes
-```
-pip install pytest pyyaml
-pytest -q
-```
-`test_local_ai.py` usa um LLM simulado (`FakeLLM`) para testar o pipeline de
-resumo, e um servidor HTTP local para o download com retomada. O teste de
-schema→gramática roda de verdade no build (onde llama-cpp-python está instalado).
-
-Teste manual no Windows (após o build): instalar, ver a janela de modelos,
-`CallNotes.exe models status`, call de teste em cada plataforma, Diagnóstico de
-detecção pela bandeja.
+- Imports exclusivos de Windows / pesados (`winreg`, `win32*`, `pyaudiowpatch`, `pycaw`, `webview`,
+  `faster_whisper`) dentro de funções, para os testes rodarem sem hardware.
+- O loop do pywebview roda na thread principal; as outras threads falam com a interface por `Ui.push()`.
+- Testes nunca tocam a pasta real do usuário (`tests/conftest.py` define `CALLNOTES_HOME`).
 
 ## Pontos a validar / próximos passos sugeridos
-1. **Primeiro build no GitHub Actions**: conferir que o PyInstaller pegou as DLLs
-   do llama.cpp (`_internal\llama_cpp\lib`) e do CTranslate2/onnxruntime.
-2. **Qualidade do resumo** com calls reais; ajustar `prompts.py` e `chunk_tokens`.
-3. **Nomes de executável do Zoho Meeting desktop** e pacote MSIX do Zoom.
-4. **Transcrição ao vivo** em blocos de 30 s durante a call (reduz a espera final).
-5. **GPU opcional**: build Vulkan do llama.cpp + `n_gpu_layers`.
-6. **Diarização por pessoa** no canal "Participantes".
-7. **Assinatura de código** do instalador (evita o aviso do SmartScreen).
+1. **Call real** em Teams, Zoom, Meet e Zoho Meeting: sinais do detector (`CallNotes.exe detect`),
+   separação da voz do usuário (microfone) e qualidade da ata.
+2. **Nomes de executável do Zoho Meeting desktop** e pacote MSIX do Zoom.
+3. **Repositório público ou repositório só de Releases** para a atualização automática funcionar.
+4. **Análise incremental durante a call** (tópicos a cada ~5 min na GPU) para reduzir ainda mais a espera.
+5. **Diarização por pessoa** no canal "Participantes" (hoje: só auto-identificação).
+6. **Assinatura de código** do instalador (evita o aviso do SmartScreen).
