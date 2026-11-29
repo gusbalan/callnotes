@@ -72,7 +72,11 @@ def run_selftest(out: Path | None) -> int:
         finally:
             pa.terminate()
     check("PyAudioWPatch", audio)
-    check("pycaw (sessões de áudio)", lambda: f"{len(__import__('pycaw.pycaw', fromlist=['x']).AudioUtilities.GetAllSessions())} sessões")
+    check("pycaw", lambda: bool(__import__("pycaw.pycaw", fromlist=["x"]).AudioUtilities) and "")
+    # sem dispositivo de saída de som (ex.: servidor de build) o Windows não tem sessões: só aviso
+    check("pycaw (sessões de áudio)",
+          lambda: f"{len(__import__('pycaw.pycaw', fromlist=['x']).AudioUtilities.GetAllSessions())} sessões",
+          optional=True)
 
     def whisper():
         import ctranslate2

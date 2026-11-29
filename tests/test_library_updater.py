@@ -80,6 +80,42 @@ def test_update_selection():
     assert updater.is_newer("0.10.0", "0.9.9") and not updater.is_newer("0.3", "0.3.0")
 
 
+def test_best_release_ignores_other_packages():
+    def setup(v):
+        return {"name": f"CallNotes-Setup-{v}.exe", "browser_download_url": f"https://x/{v}.exe", "size": 1}
+
+    releases = [   # ordem da API: mais recente primeiro
+        _release("me-callnotes-agent-v0.2.0", [{"name": "ManageEngine-CallNotes-Agent-Setup-0.2.0.exe",
+                                                "browser_download_url": "a", "size": 1}]),
+        _release("v0.5.0-rc1", [setup("0.5.0")], prerelease=True),
+        _release("v0.4.1", [setup("0.4.1")]),
+        _release("v0.10.0", [{"name": "CallNotes-Setup-Offline-0.10.0.exe", "browser_download_url": "o", "size": 1}]),
+        _release("v0.4.0", [setup("0.4.0")]),
+        _release("v0.3.0", [setup("0.3.0")]),
+    ]
+    best = updater.pick_best(releases, "0.4.0")
+    assert best.version == "0.4.1" and best.url == "https://x/0.4.1.exe"
+    assert updater.pick_best(releases, "0.4.1") is None
+    assert updater.pick_best([], "0.4.0") is None
+
+
+def test_check_lists_all_releases(monkeypatch):
+    import io
+    import json as _json
+
+    seen = {}
+
+    def fake_urlopen(req, timeout=0):
+        seen["url"] = req.full_url
+        body = [_release("me-callnotes-agent-v0.1.0", []),
+                _release("v0.4.2", [{"name": "CallNotes-Setup-0.4.2.exe", "browser_download_url": "u", "size": 1}])]
+        return io.BytesIO(_json.dumps(body).encode())
+
+    monkeypatch.setattr(updater.urllib.request, "urlopen", fake_urlopen)
+    assert updater.check("gusbalan/callnotes", "0.4.0").version == "0.4.2"
+    assert seen["url"].endswith("/repos/gusbalan/callnotes/releases?per_page=50")
+
+
 def test_update_download_verifies_sha(tmp_path, monkeypatch):
     import hashlib
 

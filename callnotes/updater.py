@@ -1,7 +1,7 @@
 """Atualização automática pelo GitHub Releases.
 
-O app consulta periodicamente a última release do repositório configurado
-(updates.repo), baixa o instalador em segundo plano e, quando você clicar em
+O app consulta periodicamente as releases do repositório configurado
+(updates.repo) e escolhe a de maior versão que tenha o instalador, baixa o instalador em segundo plano e, quando você clicar em
 "Atualizar agora" (ou sozinho, com updates.auto_install), roda o instalador em
 modo silencioso. O instalador fecha o CallNotes, atualiza e o reabre.
 
@@ -64,19 +64,32 @@ def pick_update(release: dict, current: str) -> UpdateInfo | None:
     return None
 
 
+def pick_best(releases: list[dict], current: str) -> UpdateInfo | None:
+    """Entre todas as releases, a de maior versão com um CallNotes-Setup-X.Y.Z.exe.
+
+    Não usa a "última release" do GitHub porque o mesmo repositório publica outros pacotes
+    (ex.: me-callnotes-agent-v0.1.0), que podem ficar marcados como "latest"."""
+    best: UpdateInfo | None = None
+    for release in releases or []:
+        info = pick_update(release, current)
+        if info and (best is None or is_newer(info.version, best.version)):
+            best = info
+    return best
+
+
 def check(repo: str, current: str, timeout: int = 20) -> UpdateInfo | None:
     req = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/releases/latest",
+        f"https://api.github.com/repos/{repo}/releases?per_page=50",
         headers={"Accept": "application/vnd.github+json", "User-Agent": f"CallNotes/{current}"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            release = json.load(r)
+            releases = json.load(r)
     except urllib.error.HTTPError as e:
-        if e.code == 404:   # sem releases ou repositório privado
+        if e.code == 404:   # repositório inexistente ou privado
             log.info("Nenhuma release pública encontrada em %s", repo)
             return None
         raise
-    return pick_update(release, current)
+    return pick_best(releases, current)
 
 
 def download(info: UpdateInfo, dest_dir: Path) -> Path:
