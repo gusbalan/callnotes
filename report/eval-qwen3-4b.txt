@@ -1,0 +1,15 @@
+Modelo: qwen3-4b (cpu)
+Tempo total da IA: 628.5s
+Pasta: eval\2026-11-30_0001_microsoft-teams
+
+    0.0s  Carregando o modelo de IA
+    3.3s  Analisando a conversa
+  389.4s  Identificando as partes envolvidas
+  546.0s  Identificando quem falou
+  570.1s  Escrevendo o e-mail
+
+Chamadas ao modelo:
+  topicos   prompt  2422 tok · saída  1747 tok ·  386.1s · leitura   41.6 tok/s · geração   5.3 tok/s
+  partes    prompt  2128 tok · saída   781 tok ·  156.6s · leitura   40.3 tok/s · geração   6.7 tok/s
+  falantes  prompt  1179 tok · saída    82 tok ·   24.1s · leitura   43.8 tok/s · geração   9.1 tok/s
+  email     prompt   984 tok · saída   346 tok ·   58.0s · leitura   46.0 tok/s · geração   9.4 tok/s

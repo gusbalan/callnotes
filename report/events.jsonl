@@ -1,0 +1,12 @@
+{"ts": "2026-11-30T00:01:35.500+00:00", "t": 0.0, "nivel": "info", "etapa": "transcricao", "mensagem": "Transcrição pronta", "detalhes": {"segmentos": 39, "mic": 18, "sistema": 21, "segundos": 0.0}}
+{"ts": "2026-11-30T00:01:35.502+00:00", "t": 0.0, "nivel": "info", "etapa": "etapa", "mensagem": "Carregando o modelo de IA"}
+{"ts": "2026-11-30T00:01:38.734+00:00", "t": 3.23, "nivel": "info", "etapa": "llm", "mensagem": "Modelo carregado", "detalhes": {"backend": "cpu", "modelo": "qwen3-4b", "segundos": 3.2, "args": ["-m", "D:\\a\\callnotes\\callnotes\\appdata\\models\\llm\\Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "--host", "127.0.0.1", "--port", "54149", "-c", "16384", "-t", "2", "--threads-batch", "4", "--parallel", "1", "--jinja", "--no-webui", "-fa", "auto", "-ngl", "0"]}}
+{"ts": "2026-11-30T00:01:38.806+00:00", "t": 3.31, "nivel": "info", "etapa": "etapa", "mensagem": "Analisando a conversa"}
+{"ts": "2026-11-30T00:08:04.936+00:00", "t": 389.42, "nivel": "info", "etapa": "llm", "mensagem": "Chamada ao modelo", "detalhes": {"etapa": "topicos", "prompt": 2422, "output": 1747, "seconds": 386.1, "prompt_tps": 41.6, "gen_tps": 5.3}}
+{"ts": "2026-11-30T00:08:04.938+00:00", "t": 389.42, "nivel": "info", "etapa": "etapa", "mensagem": "Identificando as partes envolvidas"}
+{"ts": "2026-11-30T00:10:41.545+00:00", "t": 546.03, "nivel": "info", "etapa": "llm", "mensagem": "Chamada ao modelo", "detalhes": {"etapa": "partes", "prompt": 2128, "output": 781, "seconds": 156.6, "prompt_tps": 40.3, "gen_tps": 6.7}}
+{"ts": "2026-11-30T00:10:41.546+00:00", "t": 546.03, "nivel": "info", "etapa": "etapa", "mensagem": "Identificando quem falou"}
+{"ts": "2026-11-30T00:11:05.643+00:00", "t": 570.12, "nivel": "info", "etapa": "llm", "mensagem": "Chamada ao modelo", "detalhes": {"etapa": "falantes", "prompt": 1179, "output": 82, "seconds": 24.1, "prompt_tps": 43.8, "gen_tps": 9.1}}
+{"ts": "2026-11-30T00:11:05.649+00:00", "t": 570.14, "nivel": "info", "etapa": "etapa", "mensagem": "Escrevendo o e-mail"}
+{"ts": "2026-11-30T00:12:03.709+00:00", "t": 628.19, "nivel": "info", "etapa": "llm", "mensagem": "Chamada ao modelo", "detalhes": {"etapa": "email", "prompt": 984, "output": 346, "seconds": 58.0, "prompt_tps": 46.0, "gen_tps": 9.4}}
+{"ts": "2026-11-30T00:12:03.713+00:00", "t": 628.2, "nivel": "info", "etapa": "analise", "mensagem": "Análise pronta", "detalhes": {"topicos": 4, "partes": 3, "itens_de_acao": 4, "descartados": 5, "segundos_ia": 628.2}}

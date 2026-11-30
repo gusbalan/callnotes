@@ -1,0 +1,17 @@
+ManageEngine CallNotes selftest — OK
+
+OK    versão — 0.4.0
+OK    pywin32 — pywin32
+OK    Pillow — 13.0.0
+OK    pystray — pystray._win32
+OK    winotify
+OK    PyYAML — 6.0.4
+OK    numpy — 2.5.5
+OK    PyAudioWPatch — 0 dispositivos de áudio
+OK    pycaw
+AVISO pycaw (sessões de áudio): (-2147023728, 'Element not found.', (None, None, None, 0, None))
+OK    faster-whisper — ctranslate2 4.9.1, onnxruntime 1.32.0
+OK    llama.cpp (binários) — cpu ok, vulkan ok; GPUs: nenhuma
+AVISO modelo de texto (JSON por schema): modelo de texto ainda não baixado
+OK    detector — (nenhum)
+OK    interface — WebView2 renderizou 1 conversa(s); e-mail salvo
